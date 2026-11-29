@@ -29,7 +29,9 @@ Run it inside the activated `.venv`, so `python` is the project's Python.
 
 To test the backup copy on its own: `python src/download_data.py --from-release`.
 
-**Windows:** `make` isn't installed by default. Either run the commands in WSL, or skip `make` and run `python src/download_data.py`, which does the same thing.
+Then run `make audit`. It loads the June 15 snapshot into a SQLite database, `data/derived/audit.db`, using the tables and rules in `sql/schema.sql`. Rows that break a rule are left out and saved with the reason in `data/derived/rejected.csv`. Then it runs the row-count tests in `tests/`.
+
+**Windows:** `make` isn't installed by default. Either run the commands in WSL, or skip `make` and run `python src/download_data.py`, which does the same thing. For `make audit`, run `python src/load_db.py` and then `python tests/test_row_counts.py`.
 
 ## Data
 
