@@ -1,1 +1,1 @@
-Tests for row counts and data checks, added in the data audit milestone.
+Tests for row counts and data checks, added in the data audit milestone. `test_row_counts.py` checks that no row goes missing and that every join keeps its row count. `test_validate.py` checks that `src/validate.py` fails when a rule is broken: part 1 breaks five rules on a copy of the real database, part 2 uses a tiny database to check that clean data passes all 17 rules, that each of the nine problem rules fails alone, and that the script exits with status 1 on bad data.

@@ -1,3 +1,100 @@
+# Data audit: June 15, 2026 snapshot
+
+`make audit` loads the raw files into `data/derived/audit.db`, runs the tests, and runs the validation checks (`src/validate.py`). Rows the schema refuses are in `data/derived/rejected.csv`.
+
+The counts below are written up by hand. Run `python src/quality.py` to print every one of them from the raw files (`quality.py` never fails, it only counts). Run `python src/validate.py` for the pass/fail checks in [Validation checks](#validation-checks). `quality.py` counts the raw files, so it includes the rows the schema refused. `validate.py` counts the rows that were loaded, so a few of its counts are smaller (for example it finds 31,126 reviews with HTML tags, not 31,158).
+
+## Quality findings
+
+### Duplicates
+
+| Problem | Count | What it means |
+|---|---|---|
+| Exact duplicate rows | 0 in every file | Nothing to drop. |
+| Same host id, different details | 4 hosts | Only the profile link (`host_profile_url`) differs: one listing has it empty and another has the full link. The load keeps the first one. The other six host columns never differ. |
+| Same host, name and coordinates | 133 listings (45 groups, 7 hosts) | Mostly company hosts like Blueground. Probably different flats in one building, but we can't tell. |
+| Same host, name, coordinates, room type, size and bedrooms | 111 listings (41 groups) | A stricter match of the row above. Example: ids 34133759 and 34974052, "Blueground \| Back Bay, gym, doorman, nr t station". Still could be different flats, but less likely. |
+| Same reviewer, listing and day | 5 reviews | Probably posted twice. Too few to matter. |
+| Same reviewer, listing, day and text | 0 reviews | The 5 above have different text. |
+
+### Rows with no matching listing
+
+| Problem | Count | What it means |
+|---|---|---|
+| Calendar rows for listings not in the listings file | 13,140 rows (36 listings) | No neighbourhood, so outside our question. Refused. |
+| Reviews for listings not in the listings file | 493 | Refused. |
+| Calendar rows where max nights < min nights | 89 | Refused. Leaves 3 listings with fewer than 365 days. |
+
+### Encodings
+
+The files are clean UTF-8: no byte-order mark, no broken characters like `Ã©`, no `�`. But the text has leftovers to clean before we use it:
+
+| Problem | Count |
+|---|---|
+| HTML tags like `<br />` | 1,715 descriptions, 31,158 reviews |
+| HTML codes like `&#39;` (e.g. `O&#39;Neal`, `Katie &Amp; Michael`) | 23 reviewer names, 3 descriptions, 6 reviews |
+| Not in NFC form (accent stored separately) | 1 review |
+| Spaces at the start or end | 6,800 reviews, 2 reviewer names |
+
+### Sentinels (placeholder values)
+
+| Problem | Count | What it means |
+|---|---|---|
+| `maximum_nights` = 1125 | 1,803 listings, 630,278 calendar rows | Airbnb's default for "no limit", not a real limit. |
+| `maximum_nights` = 2147483647 | 9 listings, 2,520 calendar rows | The largest 32-bit number. Also "no limit". |
+| `minimum_nights` over 365 | 1 listing, 365 calendar rows | A minimum stay longer than a year. Example: listing 28635984 has a minimum of 400 nights. The 365 is our choice of limit. |
+| Placeholder words (`None`, `Na`) instead of empty | 4,379 values | 4,378 are `host_verifications` (every listing) and 1 is `host_about`. Neither column is in our schema, so only the raw file shows them. |
+| Columns blank in every row | 12, e.g. `host_since`, `neighbourhood` | Not collected. We can't use them. |
+| `license` says "Exempt: ..." | 576 listings | A reason, not a license number. |
+| No `review_scores_rating` | 901 listings, all with 0 reviews | Blank means "no reviews yet", not "unknown". Don't fill it in. |
+
+We'll turn these into missing values when we clean the data (prototype milestone).
+
+### Price parsing
+
+| Problem | Count | What it means |
+|---|---|---|
+| No price | 685 listings | 199 asked Airbnb for a quote and got "unavailable". |
+| Comma in the price, like `$1,200.00` | 154 listings | Removing the `$` alone doesn't make it a number. |
+| Price that is not in the form `$1,200.00` | 0 listings | Every price that exists parses. |
+| Price of 0 or less | 0 listings | |
+| Price comes from a quote for set dates | 3,922 listings | Not a normal nightly rate: 1,315 are monthly averages and 923 include a discount. Hard to compare across listings. |
+| More than 2 decimals, like `146.2068965517241379310344828` | 1,451 quotes | Round before using. |
+| Under $20 or over $1,000 a night | 72 and 153 listings | Check these before using price. |
+
+## Validation checks
+
+`src/validate.py` runs 17 checks. If any break, it lists them all and exits with status 1, which stops `make audit`.
+
+**Rules across rows and tables that the schema can't check on its own. All 8 pass on the June data.**
+
+1. No listing has more than 365 calendar days.
+2. Every calendar date is real and between 2026-06-15 and 2027-07-05.
+3. Every listing has calendar days.
+4. Price is at most $10,000 a night.
+5. `number_of_reviews` matches the reviews table.
+6. A missing rating only happens when there are no reviews.
+7. No review is dated after its listing was scraped.
+8. No broken characters in names, descriptions or reviews.
+
+**Problems the June data has. All 9 fail on it, on purpose, so `make audit` ends with an error until the data is cleaned.** The counts are of loaded rows.
+
+| # | Rule | Rows that break it |
+|---|---|---|
+| 9 | No listing repeats another's host, name, location, room type, size and bedrooms | 111 |
+| 10 | A host has the same details on every listing | 4 |
+| 11 | No HTML tags in names, descriptions or reviews | 32,841 |
+| 12 | No HTML entities in names, descriptions or reviews | 27 |
+| 13 | `maximum_nights` is never 2147483647 | 2,529 (9 listings, 2,520 calendar rows) |
+| 14 | `maximum_nights` is never 1125 | 632,081 (1,803 listings, 630,278 calendar rows) |
+| 15 | `minimum_nights` is never over 365 | 366 (1 listing, 365 calendar rows) |
+| 16 | No value in `listings.csv.gz` is a placeholder word instead of empty | 4,379 |
+| 17 | Every listing has a price | 685 |
+
+Rules 9, 10, 16 and 17 read `raw_listings`, a copy of `listings.csv.gz` as text, because the typed `listings` table no longer shows these problems (the price is a number, only the first version of a host is kept, and `host_verifications` and `host_about` are not columns). Price of 0 or less and a price that isn't a number are counted in `quality.py` (both 0), not checked here.
+
+`tests/test_validate.py` has two parts. Part 1 breaks 5 of rules 1 to 8 on a copy of the real database and checks each one gets caught. Part 2 uses a tiny database: clean data passes all 17 rules, each of rules 9 to 17 fails when broken and no other rule does, and the script exits with status 1 on bad data and 0 on good data.
+
 ## What this data cannot answer
 
 Our research question asks how calendar unavailability varies across seasons and neighbourhoods among Boston Airbnb listings in the June 15, 2026 snapshot. Four structural limits in the data restrict what we can conclude:

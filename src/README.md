@@ -1,1 +1,1 @@
-Python code for the pipeline. `download_data.py` downloads and checks the raw data (`make data`).
+Python code for the pipeline. `download_data.py` downloads and checks the raw data (`make data`). `load_db.py` builds the SQLite database from the June 15 files, including `raw_listings`, a copy of `listings.csv.gz` as text (`make audit`). `validate.py` runs the 17 quality checks on that database and exits with status 1 if any fail (`make audit`). `quality.py` prints every count in `reports/audit.md` from the raw files; it never fails and is not part of `make audit`.
