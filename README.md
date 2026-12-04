@@ -47,6 +47,12 @@ Data from Inside Airbnb (https://insideairbnb.com), licensed under [CC BY 4.0](h
 | Data lead | Max Goldmuntz | Drafted the data card (`data/README.md`), including source provenance, occupancy-specific limitations, and checksum verification documentation. ([PR #8](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/8), [PR #7](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/7)) |
 | Model lead | Ziang Chen|Structured and outlined the research question. Verified contribution by the delivery head. ([PR #6](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/6)) |
 
+| Role (Nov 23–Dec 7) | Name | Contribution to this milestone |
+|---|---|---|
+| Data lead | Walid Elnozahy | |
+| Model lead | Max Goldmuntz | Wrote "What this data cannot answer" in `reports/audit.md`, ran fresh-clone audit check, and tagged `v0.2-audit` |
+| Delivery lead | Ziang Chen | |
+
 ## AI use
 
 - **Walid:** used Claude to help plan the milestone, write the setup code and review our work. I reviewed and tested everything.
