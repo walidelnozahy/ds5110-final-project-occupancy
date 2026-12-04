@@ -29,9 +29,9 @@ Run it inside the activated `.venv`, so `python` is the project's Python.
 
 To test the backup copy on its own: `python src/download_data.py --from-release`.
 
-Then run `make audit`. It loads the June 15 snapshot into a SQLite database, `data/derived/audit.db`, using the tables and rules in `sql/schema.sql`. Rows that break a rule are left out and saved with the reason in `data/derived/rejected.csv`. Then it runs the row-count tests in `tests/`.
+Then run `make audit`. It loads the June 15 snapshot into a SQLite database, `data/derived/audit.db`, using the tables and rules in `sql/schema.sql`. Rows that break a rule are left out and saved with the reason in `data/derived/rejected.csv`. Then it runs the row-count tests in `tests/` and the tests for the quality checks, and runs the checks in `src/validate.py` on the June data. The findings are summarized by hand in `reports/audit.md`. The 17 checks look at calendar and price ranges, review counts, duplicates, broken text, HTML leftovers, placeholder values and price problems. Each rule the data breaks prints `FAIL` and, at the end, a count and an example, and `make audit` stops with exit status 1. That is expected on the June data: 9 of the 17 rules fail, and the problems are listed in `reports/audit.md`. To print every count in that report from the raw files, run `python src/quality.py` (it is not part of `make audit`, and it never fails).
 
-**Windows:** `make` isn't installed by default. Either run the commands in WSL, or skip `make` and run `python src/download_data.py`, which does the same thing. For `make audit`, run `python src/load_db.py` and then `python tests/test_row_counts.py`.
+**Windows:** `make` isn't installed by default. Either run the commands in WSL, or skip `make` and run `python src/download_data.py`, which does the same thing. For `make audit`, run these in order: `python src/load_db.py`, `python tests/test_row_counts.py`, `python tests/test_validate.py` and `python src/validate.py`.
 
 ## Data
 
@@ -45,7 +45,7 @@ Data from Inside Airbnb (https://insideairbnb.com), licensed under [CC BY 4.0](h
 |---|---|---|
 | Delivery lead | Walid Elnozahy | Repo skeleton, `make data`, `MANIFEST.sha256` and the data release ([PR #5](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/5)); reviewed the data card and fixed the question format and data card details ([PR #9](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/9)) |
 | Data lead | Max Goldmuntz | Drafted the data card (`data/README.md`), including source provenance, occupancy-specific limitations, and checksum verification documentation. ([PR #8](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/8), [PR #7](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/7)) |
-| Model lead | Ziang Chen|Structured and outlined the research question. Verified contribution by the delivery head. ([PR #6](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/6)) |
+| Model lead | Ziang Chen|Structured and outlined the research question. Verified contribution by the delivery head. ([PR #6](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/6)) Finished validation suite and built on audit.md. |
 
 ## AI use
 

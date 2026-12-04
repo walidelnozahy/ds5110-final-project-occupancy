@@ -2,7 +2,9 @@
 
 Same idea as the Week 6 registrar load.py: the schema decides which rows are
 bad. Every refused row is saved with SQLite's error message to
-data/derived/rejected.csv. The raw files are never edited.
+data/derived/rejected.csv. `raw_listings` keeps listings.csv.gz as text, so
+the quality checks (src/validate.py) can see what the typed `listings` table no
+longer shows. The raw files are never edited.
 """
 import csv
 import gzip
@@ -74,6 +76,15 @@ for feature in geojson["features"]:
 # A host with several listings appears once per listing. Insert each version of
 # a host once: a second, different version of the same host_id is refused.
 listings = list(read("listings.csv.gz"))
+
+# listings.csv.gz exactly as Inside Airbnb wrote it: every column, all text, no
+# constraints. `listings` keeps typed columns only, so the price as text and the
+# price_quote_* columns would be lost.
+columns = list(listings[0])
+con.execute("CREATE TABLE raw_listings (" + ", ".join(f'"{c}" TEXT' for c in columns) + ") STRICT")
+con.executemany(f"INSERT INTO raw_listings VALUES ({', '.join('?' * len(columns))})",
+                [list(r.values()) for r in listings])
+
 seen_hosts = set()
 for r in listings:
     host = (to_number(r["host_id"], int), blank_to_none(r["host_name"]),
@@ -117,4 +128,5 @@ for table in TABLES:
     loaded = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
     refused = sum(1 for t, _, _ in rejected if t == table)
     print(f"{table:15s} {loaded:>9,} loaded  {refused:>6,} rejected")
+print(f"{'raw_listings':15s} {len(listings):>9,} copied as text")
 print(f"Rejected rows and why: {REJECTED.relative_to(ROOT)}")
