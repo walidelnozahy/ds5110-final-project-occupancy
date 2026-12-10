@@ -95,6 +95,19 @@ Rules 9, 10, 16 and 17 read `raw_listings`, a copy of `listings.csv.gz` as text,
 
 `tests/test_validate.py` has two parts. Part 1 breaks 5 of rules 1 to 8 on a copy of the real database and checks each one gets caught. Part 2 uses a tiny database: clean data passes all 17 rules, each of rules 9 to 17 fails when broken and no other rule does, and the script exits with status 1 on bad data and 0 on good data.
 
+## Missingness
+
+`src/clean.py` turns the sentinels above into missing values, and `src/model.py` fills the gaps inside its scikit-learn pipeline, so each fill is learned from the training folds only. For each key variable: why it is missing, and what we do about it. The way to check is the Week 8 one: compare listings with and without the value. If they differ on something we can see, the gaps are not random.
+
+| Variable | Missing | Why | What we do |
+|---|---|---|---|
+| `price` | 685 listings | Inside Airbnb gets the price by asking Airbnb for a quote on open dates. A listing with no open dates gets no quote. Listings without a price are unavailable on 73.4% of nights, against 34.6% for the rest, so the gaps are not random: they come from the outcome itself. All 341 always-unavailable listings are among them. | The model leaves out the 341, which leaves 344 gaps. They are filled with the median, with **no** "price missing" flag: the flag would hand the model a symptom of the answer. The median fill is biased for these listings, so we refit the model without price: the scores barely move (R² −0.011 with price, −0.019 without; mean absolute error 0.243 and 0.242), so the fill does not drive the result. |
+| `bedrooms` | 1,261 listings | Mostly left blank for private rooms (779 of 1,276, against 480 of 3,003 entire homes). Unavailability is the same with or without it (41.7% and 40.3%). Room type is in the model, so the gaps look random once room type is known. New listings will have the same blanks. | Median fill plus a "bedrooms missing" flag. |
+| `review_scores_rating` | 901 listings | All have 0 reviews (validation check 6): no reviews yet, not an unknown rating. New listings will have the same gap. | Median fill plus a "rating missing" flag. `number_of_reviews` is also in the model. |
+| `maximum_nights` | 1,812 listings | Set to missing by `clean.py`: 1125 and 2147483647 mean "no limit". | Not used as a number. A `no_max_limit` flag keeps the information. |
+| `minimum_nights` | 1 listing | Set to missing by `clean.py`: 400 nights is not a real minimum. | Median fill. |
+| `description` | 59 listings | No description written. | Counted as 0 words for the text feature. |
+
 ## What this data cannot answer
 
 Our research question asks how calendar unavailability varies across seasons and neighbourhoods among Boston Airbnb listings in the June 15, 2026 snapshot. Four structural limits in the data restrict what we can conclude:
