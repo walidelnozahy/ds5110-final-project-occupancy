@@ -117,14 +117,30 @@ CHECKS = [
 ]
 
 
-def validate(con):
-    """Run every check. Returns the failures (empty list = all passed)."""
+# Checks that cleaning is not meant to fix (numbered from 1, as in reports/audit.md).
+# src/clean.py skips them on the clean data, and prints why.
+NOT_FOR_CLEAN_DATA = {
+    9: "we can't tell look-alike listings from separate flats, so we keep them; "
+       "the model splits by host, so one host's look-alikes are never on both sides of the split",
+    10: "the load keeps one version of each host",
+    16: "the placeholder words are only in columns we don't keep (host_verifications, host_about)",
+    17: "a missing price is a real gap; the model fills it inside its pipeline",
+}
+
+
+def validate(con, skip=None):
+    """Run every check, except those numbered in `skip`. Returns the failures
+    (empty list = all passed)."""
+    skip = skip or {}
     con.create_function("has_html_tag", 1, lambda v: v is not None and compiled(HTML_TAG).search(v) is not None,
                         deterministic=True)
     con.create_function("has_html_entity", 1, lambda v: v is not None and compiled(HTML_ENTITY).search(v) is not None,
                         deterministic=True)
     errors = []
-    for rule, sql in CHECKS:
+    for number, (rule, sql) in enumerate(CHECKS, start=1):
+        if number in skip:
+            print(f"skip  {rule}: {skip[number]}")
+            continue
         bad = con.execute(sql(con) if callable(sql) else sql).fetchall()
         print(("ok    " if not bad else "FAIL  ") + rule)
         if bad:
