@@ -1,0 +1,5 @@
+model,r2_mean,r2_sd,mae_mean,mae_sd
+guess the average (baseline),-0.0122,0.0086,0.2473,0.0123
+linear regression,-0.0115,0.0562,0.2427,0.0071
+linear regression without price (sensitivity check),-0.0188,0.0576,0.2423,0.0042
+"linear regression, random split ignoring hosts (comparison only)",0.0721,0.021,0.2323,0.0052
