@@ -16,22 +16,28 @@ cd ds5110-final-project-occupancy
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-make data
+make all
 ```
 
-`make data` downloads 8 files into `data/raw/`: the listings, calendar, reviews and neighbourhood map for two snapshots (2026-06-15 and 2026-09-19). It then checks each file against its checksum in `MANIFEST.sha256`:
+Run commands inside the activated `.venv`, so `python` is the project's Python.
 
-- A file that is already there and correct is kept. Raw files are never overwritten: if one is there but wrong, it stops and tells you to delete it.
-- If Inside Airbnb no longer has a file, it downloads our copy from the [`data-v1` release](https://github.com/walidelnozahy/ds5110-final-project-occupancy/releases/tag/data-v1).
-- If a downloaded file doesn't match its checksum, it stops and says which file.
+### What `make all` does and produces
 
-Run it inside the activated `.venv`, so `python` is the project's Python.
+`make all` runs the full prototype pipeline from the raw snapshots through the baseline model, finding, and EDA plots:
 
-To test the backup copy on its own: `python src/download_data.py --from-release`.
+1. **`make data` (`src/download_data.py`):** downloads 8 files into `data/raw/` (listings, calendar, reviews, and neighbourhood map for `2026-06-15` and `2026-09-19`) and checks each file against `MANIFEST.sha256`. Existing valid files are kept and never overwritten; if Inside Airbnb drops a file, it falls back to our [`data-v1` release](https://github.com/walidelnozahy/ds5110-final-project-occupancy/releases/tag/data-v1). To test the backup copy on its own: `python src/download_data.py --from-release`.
+2. **Load & tests (`src/load_db.py`, `tests/test_row_counts.py`, `tests/test_validate.py`):** builds `data/derived/audit.db` from the June 15 snapshot using `sql/schema.sql`, logs rejected rows to `data/derived/rejected.csv`, and verifies row counts and validation unit tests.
+3. **Cleaning & checks (`src/clean.py`):** builds `data/derived/clean.db` (fixing HTML tags/entities, `maximum_nights` sentinels, and `minimum_nights > 365`) and runs `src/validate.py` on the cleaned tables.
+4. **Occupancy measure (`src/features.py`, `sql/occupancy.sql`):** computes each listing's unavailable share and `always_unavailable` flag in SQL and writes `data/derived/listings_model.parquet`.
+5. **Baseline model & finding (`src/model.py`):** fits the host-grouped linear regression pipeline and host-clustered bootstrap intervals, writing `reports/model_scores.csv`, `reports/neighbourhood_unavailability.csv`, and `reports/finding.txt`.
+6. **EDA plots (`src/eda.py`):** generates the 11 distribution and pairwise plots plus `reports/eda/README.md` in `reports/eda/`.
 
-Then run `make audit`. It loads the June 15 snapshot into a SQLite database, `data/derived/audit.db`, using the tables and rules in `sql/schema.sql`. Rows that break a rule are left out and saved with the reason in `data/derived/rejected.csv`. Then it runs the row-count tests in `tests/` and the tests for the quality checks, and runs the checks in `src/validate.py` on the June data. The findings are summarized by hand in `reports/audit.md`. The 17 checks look at calendar and price ranges, review counts, duplicates, broken text, HTML leftovers, placeholder values and price problems. Each rule the data breaks prints `FAIL` and, at the end, a count and an example, and `make audit` stops with exit status 1. That is expected on the June data: 9 of the 17 rules fail, and the problems are listed in `reports/audit.md`. To print every count in that report from the raw files, run `python src/quality.py` (it is not part of `make audit`, and it never fails).
+### Other Make targets
 
-**Windows:** `make` isn't installed by default. Either run the commands in WSL, or skip `make` and run `python src/download_data.py`, which does the same thing. For `make audit`, run these in order: `python src/load_db.py`, `python tests/test_row_counts.py`, `python tests/test_validate.py` and `python src/validate.py`.
+- **`make model`:** runs only `src/clean.py`, `src/features.py`, and `src/model.py` for quick reruns once `data/derived/audit.db` exists.
+- **`make audit`:** runs `make data`, loads `data/derived/audit.db`, runs the tests in `tests/`, and runs `src/validate.py` directly on the uncleaned June 15 data. It stops with exit status 1 on purpose because 9 of the 17 rules fail on the raw snapshot (documented in `reports/audit.md`). `make all` does not stop because of this raw-data failure. To print every count in `reports/audit.md` from the raw files, run `python src/quality.py`.
+
+**Windows:** `make` isn't installed by default. Either run the commands in WSL, or run the scripts in order: `python src/download_data.py`, `python src/load_db.py`, `python tests/test_row_counts.py`, `python tests/test_validate.py`, `python src/clean.py`, `python src/features.py`, `python src/model.py`, and `python src/eda.py`.
 
 ## Data
 
@@ -45,16 +51,22 @@ Data from Inside Airbnb (https://insideairbnb.com), licensed under [CC BY 4.0](h
 |---|---|---|
 | Delivery lead | Walid Elnozahy | Repo skeleton, `make data`, `MANIFEST.sha256` and the data release ([PR #5](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/5)); reviewed the data card and fixed the question format and data card details ([PR #9](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/9)) |
 | Data lead | Max Goldmuntz | Drafted the data card (`data/README.md`), including source provenance, occupancy-specific limitations, and checksum verification documentation. ([PR #8](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/8), [PR #7](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/7)) |
-| Model lead | Ziang Chen|Structured and outlined the research question. Verified contribution by the delivery head. ([PR #6](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/6)) Finished validation suite and built on audit.md. |
+| Model lead | Ziang Chen | Structured and outlined the research question. Verified contribution by the delivery head. ([PR #6](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/6)) Finished validation suite and built on audit.md. |
 
 | Role (Nov 23–Dec 7) | Name | Contribution to this milestone |
 |---|---|---|
-| Data lead | Walid Elnozahy | |
-| Model lead | Max Goldmuntz | Wrote "What this data cannot answer" in `reports/audit.md`, ran fresh-clone audit check, and tagged `v0.2-audit` |
-| Delivery lead | Ziang Chen | Quality findings and validation checks for the data audit ([PR #17](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/17)); exploratory plots of the modelling table in `reports/eda/` ([PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22)) |
+| Data lead | Walid Elnozahy | Schema, load script and `make audit` ([PR #15](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/15)); reviews on [PR #16](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/16), [PR #17](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/17), and [PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22); cleaning, occupancy measure, baseline model, and host-clustered bootstrap finding ([PR #21](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/21), [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23)) |
+| Model lead | Max Goldmuntz | Wrote "What this data cannot answer" in `reports/audit.md` ([PR #16](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/16)), ran fresh-clone audit check, and tagged `v0.2-audit`; wired `make all` and `make model` and updated `README.md` ([Issue #20](https://github.com/walidelnozahy/ds5110-final-project-occupancy/issues/20)); fresh-clone reviews on [PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22) and [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23) |
+| Delivery lead | Ziang Chen | Quality findings and validation checks for the data audit ([PR #17](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/17)); exploratory plots of the modelling table in `reports/eda/` ([PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22)); review on [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23) |
+
+| Role (Dec 7–17) | Name | Contribution to this milestone |
+|---|---|---|
+| Delivery lead | Max Goldmuntz | |
+| Data lead | Ziang Chen | |
+| Model lead | Walid Elnozahy | |
 
 ## AI use
 
 - **Walid:** used Claude to help plan the milestone, write the setup code and review our work. I reviewed and tested everything.
 - **Ziang**: Used ChatGPT to clarify and explain the research question. I reviewed and wrote the whole section by hand by myself.
-- Max: used Gemini to help outline and edit the data card and limits section, and for Git workflow help. I ran the data checks and reviewed everything.
+- **Max:** used Gemini to help outline and edit the data card and limits section, and for Git workflow help. I ran the data checks and reviewed everything.
