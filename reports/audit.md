@@ -46,9 +46,9 @@ The files are clean UTF-8: no byte-order mark, no broken characters like `Ã©`,
 | Placeholder words (`None`, `Na`) instead of empty | 4,379 values | 4,378 are `host_verifications` (every listing) and 1 is `host_about`. Neither column is in our schema, so only the raw file shows them. |
 | Columns blank in every row | 12, e.g. `host_since`, `neighbourhood` | Not collected. We can't use them. |
 | `license` says "Exempt: ..." | 576 listings | A reason, not a license number. |
-| No `review_scores_rating` | 901 listings, all with 0 reviews | Blank means "no reviews yet", not "unknown". Don't fill it in. |
+| No `review_scores_rating` | 901 listings, all with 0 reviews | Blank means "no reviews yet", not "unknown". The model fills it with the median plus a "rating missing" flag, so it can tell these listings apart (see [Missingness](#missingness)). |
 
-We'll turn these into missing values when we clean the data (prototype milestone).
+`src/clean.py` turns the `maximum_nights` and `minimum_nights` sentinels into missing values (see [Missingness](#missingness)). The placeholder words are only in columns we don't keep.
 
 ### Price parsing
 

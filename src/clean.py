@@ -73,6 +73,7 @@ for name, columns in TEXT_COLUMNS.items():
     for column in columns:
         tables[name][column] = clean_text(tables[name][column])
 
+long_minimum = int((tables["listings"]["minimum_nights"] > validate.MAX_MIN_NIGHTS).sum())
 tables["listings"]["no_max_limit"] = fix_nights(tables["listings"]).astype(int)
 fix_nights(tables["calendar"])
 
@@ -89,8 +90,8 @@ clean.commit()
 listings = tables["listings"]
 print(f"clean.db: {len(listings):,} listings, {len(tables['calendar']):,} calendar rows, "
       f"{len(tables['reviews']):,} reviews (same as audit.db)")
-print(f"  maximum_nights 'no limit' -> missing: {listings['no_max_limit'].sum():,} listings")
-print(f"  minimum_nights over 365 -> missing:   {listings['minimum_nights'].isna().sum():,} listing")
+print(f"  listings with maximum_nights 'no limit', now missing: {listings['no_max_limit'].sum():,}")
+print(f"  listings with minimum_nights over {validate.MAX_MIN_NIGHTS}, now missing: {long_minimum:,}")
 
 print("\nChecks on the clean data:")
 errors = validate.validate(clean, skip=validate.NOT_FOR_CLEAN_DATA)
