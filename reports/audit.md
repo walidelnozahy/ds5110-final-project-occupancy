@@ -46,9 +46,9 @@ The files are clean UTF-8: no byte-order mark, no broken characters like `Ã©`,
 | Placeholder words (`None`, `Na`) instead of empty | 4,379 values | 4,378 are `host_verifications` (every listing) and 1 is `host_about`. Neither column is in our schema, so only the raw file shows them. |
 | Columns blank in every row | 12, e.g. `host_since`, `neighbourhood` | Not collected. We can't use them. |
 | `license` says "Exempt: ..." | 576 listings | A reason, not a license number. |
-| No `review_scores_rating` | 901 listings, all with 0 reviews | Blank means "no reviews yet", not "unknown". Don't fill it in. |
+| No `review_scores_rating` | 901 listings, all with 0 reviews | Blank means "no reviews yet", not "unknown". The model fills it with the median plus a "rating missing" flag, so it can tell these listings apart (see [Missingness](#missingness)). |
 
-We'll turn these into missing values when we clean the data (prototype milestone).
+`src/clean.py` turns the `maximum_nights` and `minimum_nights` sentinels into missing values (see [Missingness](#missingness)). The placeholder words are only in columns we don't keep.
 
 ### Price parsing
 
@@ -101,7 +101,7 @@ Rules 9, 10, 16 and 17 read `raw_listings`, a copy of `listings.csv.gz` as text,
 
 | Variable | Missing | Why | What we do |
 |---|---|---|---|
-| `price` | 685 listings | Inside Airbnb gets the price by asking Airbnb for a quote on open dates. A listing with no open dates gets no quote. Listings without a price are unavailable on 73.4% of nights, against 34.6% for the rest, so the gaps are not random: they come from the outcome itself. All 341 always-unavailable listings are among them. | The model leaves out the 341, which leaves 344 gaps. They are filled with the median, with **no** "price missing" flag: the flag would hand the model a symptom of the answer. The median fill is biased for these listings, so we refit the model without price: the scores barely move (R² −0.011 with price, −0.019 without; mean absolute error 0.243 and 0.242), so the fill does not drive the result. |
+| `price` | 685 listings | Inside Airbnb gets the price by asking Airbnb for a quote on open dates. A listing with no open dates gets no quote. Listings without a price are unavailable on 73.4% of nights, against 34.6% for the rest, so the gaps are not random: they come from the outcome itself. All 341 always-unavailable listings are among them. | The model leaves out the 341, which leaves 344 gaps. They are filled with the median, with **no** "price missing" flag: the flag would hand the model a symptom of the answer. The median fill is biased for these listings, so we refit the model without price: the scores barely move (R² −0.006 with price, −0.004 without; mean absolute error 0.241 for both), so the fill does not drive the result. |
 | `bedrooms` | 1,261 listings | Mostly left blank for private rooms (779 of 1,276, against 480 of 3,003 entire homes). Unavailability is the same with or without it (41.7% and 40.3%). Room type is in the model, so the gaps look random once room type is known. New listings will have the same blanks. | Median fill plus a "bedrooms missing" flag. |
 | `review_scores_rating` | 901 listings | All have 0 reviews (validation check 6): no reviews yet, not an unknown rating. New listings will have the same gap. | Median fill plus a "rating missing" flag. `number_of_reviews` is also in the model. |
 | `maximum_nights` | 1,812 listings | Set to missing by `clean.py`: 1125 and 2147483647 mean "no limit". | Not used as a number. A `no_max_limit` flag keeps the information. |
