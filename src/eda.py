@@ -50,8 +50,18 @@ def save(fig, name, title, note):
 
 
 def boxes(ax, groups, labels, horizontal=False):
-    """One box per group of unavailable shares (Week 2: grouped box plot)."""
+    """One box per group of unavailable shares (Week 2: grouped box plot).
+
+    Tick labels already carry n; each box also gets its median as a data label.
+    """
     ax.boxplot(groups, tick_labels=labels, orientation="horizontal" if horizontal else "vertical")
+    for i, values in enumerate(groups, start=1):
+        med = float(pd.Series(values).median())
+        text = f"{med:.0%}"
+        if horizontal:
+            ax.text(med, i, f"  {text}", va="center", ha="left", fontsize=8)
+        else:
+            ax.text(i, med, text, va="bottom", ha="center", fontsize=8)
     if horizontal:
         ax.set_xlabel("Share of calendar nights unavailable")
     else:
