@@ -1,4 +1,4 @@
-.PHONY: data audit
+.PHONY: data audit model all
 
 # Download the raw snapshots into data/raw/ and check them against MANIFEST.sha256.
 # Phony: it runs every time, so the checksums are checked every time.
@@ -12,3 +12,21 @@ audit: data
 	python tests/test_row_counts.py
 	python tests/test_validate.py
 	python src/validate.py
+
+# Clean the data, compute the occupancy measure, and run the baseline model and finding.
+model:
+	python src/clean.py
+	python src/features.py
+	python src/model.py
+
+# Run the full prototype pipeline from raw data through model, finding, and EDA plots.
+# Builds audit.db and runs the tests first, without stopping on the expected raw-data
+# failure in src/validate.py.
+all: data
+	python src/load_db.py
+	python tests/test_row_counts.py
+	python tests/test_validate.py
+	python src/clean.py
+	python src/features.py
+	python src/model.py
+	python src/eda.py
