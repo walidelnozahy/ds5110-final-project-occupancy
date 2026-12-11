@@ -51,7 +51,7 @@ Data from Inside Airbnb (https://insideairbnb.com), licensed under [CC BY 4.0](h
 |---|---|---|
 | Data lead | Walid Elnozahy | |
 | Model lead | Max Goldmuntz | Wrote "What this data cannot answer" in `reports/audit.md`, ran fresh-clone audit check, and tagged `v0.2-audit` |
-| Delivery lead | Ziang Chen | |
+| Delivery lead | Ziang Chen | Quality findings and validation checks for the data audit ([PR #17](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/17)); exploratory plots of the modelling table in `reports/eda/` ([PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22)) |
 
 ## AI use
 
