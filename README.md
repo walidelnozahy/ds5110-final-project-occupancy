@@ -55,15 +55,15 @@ Data from Inside Airbnb (https://insideairbnb.com), licensed under [CC BY 4.0](h
 
 | Role (Nov 23–Dec 7) | Name | Contribution to this milestone |
 |---|---|---|
-| Data lead | Walid Elnozahy | Schema, load script and `make audit` ([PR #15](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/15)); reviews on [PR #16](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/16), [PR #17](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/17), and [PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22); cleaning, occupancy measure, baseline model, and host-clustered bootstrap finding ([PR #21](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/21), [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23)) |
-| Model lead | Max Goldmuntz | Wrote "What this data cannot answer" in `reports/audit.md` ([PR #16](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/16)), ran fresh-clone audit check, and tagged `v0.2-audit`; wired `make all` and `make model` and updated `README.md` ([Issue #20](https://github.com/walidelnozahy/ds5110-final-project-occupancy/issues/20)); fresh-clone reviews on [PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22) and [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23) |
-| Delivery lead | Ziang Chen | Quality findings and validation checks for the data audit ([PR #17](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/17)); exploratory plots of the modelling table in `reports/eda/` ([PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22)); review on [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23) |
+| Data lead | Walid Elnozahy | Schema, load script and `make audit` ([PR #15](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/15)); reviews on [PR #16](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/16) and [PR #17](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/17) |
+| Model lead | Max Goldmuntz | Wrote "What this data cannot answer" in `reports/audit.md` ([PR #16](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/16)), ran fresh-clone audit check, and tagged `v0.2-audit` |
+| Delivery lead | Ziang Chen | Quality findings and validation checks for the data audit ([PR #17](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/17)) |
 
 | Role (Dec 7–17) | Name | Contribution to this milestone |
 |---|---|---|
-| Delivery lead | Max Goldmuntz | |
-| Data lead | Ziang Chen | |
-| Model lead | Walid Elnozahy | |
+| Delivery lead | Max Goldmuntz | Wired `make all` and `make model` and updated `README.md` ([PR #24](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/24), [Issue #20](https://github.com/walidelnozahy/ds5110-final-project-occupancy/issues/20)); fresh-clone reviews on [PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22) and [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23) |
+| Data lead | Ziang Chen | Exploratory plots of the modelling table in `reports/eda/` ([PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22)); review on [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23) |
+| Model lead | Walid Elnozahy | Cleaning, occupancy measure, baseline model, and host-clustered bootstrap finding ([PR #21](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/21), [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23)); reviews on [PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22) and [PR #24](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/24) |
 
 ## AI use
 
