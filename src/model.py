@@ -30,12 +30,8 @@ REPORTS = ROOT / "reports"
 table = pd.read_parquet(ROOT / "data" / "derived" / "listings_model.parquet")
 data = table[table["always_unavailable"] == 0].copy()
 
-# Fixed transformations, the same for every row, so they don't learn anything
-# from the data and can sit outside the pipeline.
-data["log_price"] = np.log(data["price"])
-data["log_minimum_nights"] = np.log(data["minimum_nights"])
-data["log_reviews"] = np.log1p(data["number_of_reviews"])
-data["description_words"] = data["description"].fillna("").str.split().str.len()  # the text feature
+# The text feature. The same for every row, so it learns nothing from the data and can sit outside the pipeline.
+data["description_words"] = data["description"].fillna("").str.split().str.len()
 
 # Missing values (reports/audit.md, "Missingness"):
 #   price: missing because a listing with no open dates gets no quote, so the gap is
@@ -50,12 +46,14 @@ def build_model(with_price=True):
     parts = [
         ("gaps_flagged", SimpleImputer(strategy="median", add_indicator=True),
          ["bedrooms", "review_scores_rating"]),
-        ("min_nights", SimpleImputer(strategy="median"), ["log_minimum_nights"]),
-        ("as_is", "passthrough", ["accommodates", "no_max_limit", "log_reviews", "description_words"]),
-        ("categories", OneHotEncoder(handle_unknown="ignore"), ["room_type", "neighbourhood"]),
+        ("min_nights", SimpleImputer(strategy="median"), ["minimum_nights"]),
+        ("as_is", "passthrough", ["accommodates", "no_max_limit", "number_of_reviews", "description_words"]),
+        # k - 1 columns for k categories (Week 11, p. 8), so each coefficient can be read
+        # against the dropped category.
+        ("categories", OneHotEncoder(drop="first", handle_unknown="ignore"), ["room_type", "neighbourhood"]),
     ]
     if with_price:
-        parts.insert(0, ("price", SimpleImputer(strategy="median"), ["log_price"]))
+        parts.insert(0, ("price", SimpleImputer(strategy="median"), ["price"]))
     return Pipeline([("prepare", ColumnTransformer(parts)), ("regression", LinearRegression())])
 
 
@@ -101,7 +99,8 @@ def bootstrap(group):
     """Mean and 95% percentile interval, resampling hosts with replacement.
 
     One host's listings move together (one company can own 40% of a neighbourhood),
-    so they are drawn together, for the same reason the model splits by host.
+    so they are drawn together (Week 9, p. 46: resample the unit that was sampled),
+    for the same reason the model splits by host.
     """
     # 1. One row per host: the sum of their listings' shares, and how many listings they have.
     hosts = group.groupby("host_id")["unavailable_share"].agg(["sum", "count"])
@@ -136,14 +135,20 @@ def pct(mean, low, high):
 finding = (
     f"Among the {len(data):,} Boston listings in the June 15, 2026 snapshot that have at least one "
     f"open night, the average listing is unavailable on {pct(*overall)} of its calendar nights. "
-    f"Among neighbourhoods with at least {MIN_LISTINGS} listings, it is highest in {top['neighbourhood']}, {pct(top['mean'], top['ci_low'], top['ci_high'])}, "
+    f"We compared all {len(big_enough)} neighbourhoods with at least {MIN_LISTINGS} listings and report "
+    f"the two ends of the range: it is highest in {top['neighbourhood']}, {pct(top['mean'], top['ci_low'], top['ci_high'])}, "
     f"{top['listings']} listings; lowest in {bottom['neighbourhood']}, "
     f"{pct(bottom['mean'], bottom['ci_low'], bottom['ci_high'])}, {bottom['listings']} listings. "
+    f"Because these two were picked out of {len(big_enough)}, the real gap is probably a little smaller. "
     f"The intervals resample hosts, not single listings, because one host's listings move together: "
     f"in {top['neighbourhood']} the largest host has {top['largest_host_share']:.0%} of the listings. "
     f"Including the {int(table['always_unavailable'].sum())} listings that are unavailable every night "
     f"raises the average to {pct(*with_blocked)}. "
-    f"Unavailable means booked or blocked by the host, so these numbers are an upper limit on real bookings.\n"
+    f"Unavailable means booked or blocked by the host, so these numbers are an upper limit on real bookings. "
+    # Week 9: name the population and the selection rule (p. 68), and what the interval leaves out (p. 44).
+    f"Inside Airbnb only collects listings that are live on Airbnb on the scrape date, so the numbers describe "
+    f"those listings, not every short-term rental in Boston. The intervals cover chance only: not which listings "
+    f"were collected, and not whether a night was booked or blocked.\n"
 )
 (REPORTS / "finding.txt").write_text(finding)
 
