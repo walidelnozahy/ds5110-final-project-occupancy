@@ -1,6 +1,6 @@
 # Exploratory plots
 
-Made by `python src/eda.py` from `data/derived/listings_model.parquet` (all 4,378 listings, including the 341 that are unavailable every night). These plots come before any summary of the finding. Don't edit this file by hand: rerun the script.
+Made by `python src/eda.py` from `data/derived/listings_model.parquet`. Plot 01 uses all 4,378 listings (including the 341 unavailable every night); plots 07–11 use the same 4,037 listings as the model (`always_unavailable == 0`). These plots come before any summary of the finding. Don't edit this file by hand: rerun the script.
 
 The Occupancy question also asks about seasons. This step does not plot them: in one snapshot, season and distance from the scrape date are mixed (`reports/audit.md`, limit 2). Seasonal EDA waits for the final.
 
@@ -44,28 +44,28 @@ The most common minimum stays are 1 night (1,901 listings), 29 nights (849 listi
 
 ![Unavailable share against price](07_share_by_price.png)
 
-The median unavailable share by price band is 28% at $0–100, 33% at $100–200, 27% at $200–300, 27% at $300–500, 30% at $500–1000, with no clear trend; listings with no price (685) are left out.
+The median unavailable share by price band is 28% at $0–100, 33% at $100–200, 27% at $200–300, 27% at $300–500, 30% at $500–1000, with no clear trend; listings with no price (344) are left out.
 
 ## Unavailable share by room type
 
 ![Unavailable share by room type](08_share_by_room_type.png)
 
-Median unavailable share: Entire home/apt 32%, Private room 37%, Hotel room 5%, Shared room 21% (Shared room has only 4 listings, too few to compare).
+Median unavailable share: Entire home/apt 29%, Private room 30%, Hotel room 5%, Shared room 8% (Shared room has only 3 listings, too few to compare).
 
 ## Unavailable share by neighbourhood
 
 ![Unavailable share by neighbourhood](09_share_by_neighbourhood.png)
 
-Among neighbourhoods with at least 30 listings, the median ranges from 3% in Chinatown to 54% in Beacon Hill, and the boxes overlap a lot.
+By median, South Boston is highest (48%), but by average Beacon Hill is (50.4%). Chinatown is mostly open (median 3%), with a few heavily blocked listings raising the average to 18%.
 
 ## Unavailable share by minimum nights
 
 ![Unavailable share by minimum nights](10_share_by_minimum_nights.png)
 
-Median unavailable share by minimum stay: 1 night 30%, 2–28 nights 39%, 29–30 nights 34%, 31+ nights 32% (1 listing with no minimum is left out).
+Median unavailable share by minimum stay: 1 night 29%, 2–28 nights 35%, 29–30 nights 29%, 31+ nights 17% (1 listing with no minimum is left out).
 
 ## Unavailable share by number of reviews
 
 ![Unavailable share by number of reviews](11_share_by_number_of_reviews.png)
 
-Median unavailable share by number of reviews: 0 reviews 21%, 1–9 32%, 10–49 32%, 50–99 33%, 100+ 39%.
+Median unavailable share by number of reviews: 0 reviews 18%, 1–9 26%, 10–49 29%, 50–99 32%, 100+ 38%.
