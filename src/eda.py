@@ -68,6 +68,19 @@ def boxes(ax, groups, labels, horizontal=False):
         ax.set_ylabel("Share of calendar nights unavailable")
 
 
+def label_bars(ax, horizontal=False):
+    """Put the count on each bar: centered above a vertical bar, or to the right of a horizontal one."""
+    for patch in ax.patches:
+        value = patch.get_width() if horizontal else patch.get_height()
+        text = f"{int(value):,}"
+        if horizontal:
+            ax.text(value, patch.get_y() + patch.get_height() / 2, f"  {text}",
+                    va="center", ha="left", fontsize=8, color="black")
+        else:
+            ax.text(patch.get_x() + patch.get_width() / 2, value, text,
+                    va="bottom", ha="center", fontsize=8, color="black")
+
+
 def medians(by):
     return df.groupby(by, observed=True)["unavailable_share"].median()
 
@@ -101,6 +114,7 @@ save(fig, "02_price.png", "Price",
 counts = df.groupby("room_type").size().sort_values(ascending=False)
 fig, ax = plt.subplots(figsize=(8, 5))
 ax.bar(counts.index, counts.values)
+label_bars(ax)
 ax.set_xlabel("Room type")
 ax.set_ylabel("Listings")
 ax.set_title("Listings by room type")
@@ -111,6 +125,7 @@ save(fig, "03_room_type.png", "Room type",
 hood = df.groupby("neighbourhood").size().sort_values()
 fig, ax = plt.subplots(figsize=(8, 8))
 ax.barh(hood.index, hood.values)
+label_bars(ax, horizontal=True)
 ax.set_xlabel("Listings")
 ax.set_title("Listings by neighbourhood")
 small = int((hood < MIN_GROUP).sum())
