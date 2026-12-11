@@ -97,23 +97,34 @@ print(results.round(3).to_string(index=False))
 rng = np.random.default_rng(SEED)
 
 
-def bootstrap(values):
-    """Mean and 95% percentile interval, resampling listings with replacement."""
-    values = np.asarray(values)
-    means = rng.choice(values, size=(N_RESAMPLES, len(values))).mean(axis=1)
-    return values.mean(), *np.percentile(means, [2.5, 97.5])
+def bootstrap(group):
+    """Mean and 95% percentile interval, resampling hosts with replacement.
+
+    One host's listings move together (one company can own 40% of a neighbourhood),
+    so they are drawn together, for the same reason the model splits by host.
+    """
+    # 1. One row per host: the sum of their listings' shares, and how many listings they have.
+    hosts = group.groupby("host_id")["unavailable_share"].agg(["sum", "count"])
+    # 2. Each resample draws as many hosts as there are, with replacement.
+    picks = rng.integers(0, len(hosts), size=(N_RESAMPLES, len(hosts)))
+    # 3. The mean over all the listings of the drawn hosts, so the mean is still per listing.
+    means = (hosts["sum"].to_numpy()[picks].sum(axis=1)
+             / hosts["count"].to_numpy()[picks].sum(axis=1))
+    return group["unavailable_share"].mean(), *np.percentile(means, [2.5, 97.5])
 
 
 rows = []
 for neighbourhood, group in data.groupby("neighbourhood"):
-    mean, low, high = bootstrap(group["unavailable_share"])
+    mean, low, high = bootstrap(group)
     rows.append({"neighbourhood": neighbourhood, "listings": len(group),
+                 "hosts": group["host_id"].nunique(),
+                 "largest_host_share": group["host_id"].value_counts().iloc[0] / len(group),
                  "mean": mean, "ci_low": low, "ci_high": high})
 by_area = pd.DataFrame(rows).sort_values("mean", ascending=False)
 by_area.round(4).to_csv(REPORTS / "neighbourhood_unavailability.csv", index=False)
 
-overall = bootstrap(data["unavailable_share"])
-with_blocked = bootstrap(table["unavailable_share"])
+overall = bootstrap(data)
+with_blocked = bootstrap(table)
 big_enough = by_area[by_area["listings"] >= MIN_LISTINGS]
 top, bottom = big_enough.iloc[0], big_enough.iloc[-1]
 
@@ -128,6 +139,8 @@ finding = (
     f"Among neighbourhoods with at least {MIN_LISTINGS} listings, it is highest in {top['neighbourhood']}, {pct(top['mean'], top['ci_low'], top['ci_high'])}, "
     f"{top['listings']} listings; lowest in {bottom['neighbourhood']}, "
     f"{pct(bottom['mean'], bottom['ci_low'], bottom['ci_high'])}, {bottom['listings']} listings. "
+    f"The intervals resample hosts, not single listings, because one host's listings move together: "
+    f"in {top['neighbourhood']} the largest host has {top['largest_host_share']:.0%} of the listings. "
     f"Including the {int(table['always_unavailable'].sum())} listings that are unavailable every night "
     f"raises the average to {pct(*with_blocked)}. "
     f"Unavailable means booked or blocked by the host, so these numbers are an upper limit on real bookings.\n"
@@ -135,6 +148,7 @@ finding = (
 (REPORTS / "finding.txt").write_text(finding)
 
 print(f"\nUnavailable share by neighbourhood ({N_RESAMPLES:,} bootstrap resamples):\n")
-print(by_area.assign(**{c: by_area[c].map("{:.1%}".format) for c in ["mean", "ci_low", "ci_high"]})
+print(by_area.assign(**{c: by_area[c].map("{:.1%}".format)
+                        for c in ["largest_host_share", "mean", "ci_low", "ci_high"]})
       .to_string(index=False))
 print("\n" + finding)
