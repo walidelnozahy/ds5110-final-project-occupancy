@@ -1,6 +1,6 @@
 """Exploratory plots of the modelling table, before any summary (#19).
 
-In:  data/derived/listings_model.parquet   (src/features.py, #18)
+In:  data/derived/2026-06-15/listings_model.parquet   (src/features.py, #18)
 Out: reports/eda/*.png                     one plot per file
      reports/eda/README.md                 every plot, with a one-sentence note under it
 
@@ -12,15 +12,16 @@ season and distance from the scrape date are mixed (reports/audit.md, limit 2). 
 EDA waits for the final.
 """
 import sys
-from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")  # write files only, never open a window: works in a fresh environment
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
-TABLE = ROOT / "data" / "derived" / "listings_model.parquet"
+import paths  # noqa: E402  (src/paths.py)
+
+ROOT = paths.ROOT
+TABLE = paths.derived() / "listings_model.parquet"
 OUT = ROOT / "reports" / "eda"
 
 COLUMNS = ["listing_id", "unavailable_share", "always_unavailable", "price", "room_type",
@@ -234,7 +235,7 @@ save(fig, "11_share_by_number_of_reviews.png", "Unavailable share by number of r
 # README.md: every plot with its note ---------------------------------------------
 
 lines = ["# Exploratory plots", "",
-         "Made by `python src/eda.py` from `data/derived/listings_model.parquet`. "
+         "Made by `python src/eda.py` from `data/derived/2026-06-15/listings_model.parquet`. "
          f"Plot 01 uses all {len(df):,} listings (including the {always:,} unavailable every "
          f"night); plots 07–11 use the same {len(model_df):,} listings as the model "
          "(`always_unavailable == 0`). These plots come before any summary of the finding. "

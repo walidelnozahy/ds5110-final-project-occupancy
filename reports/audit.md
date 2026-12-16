@@ -1,6 +1,6 @@
 # Data audit: June 15, 2026 snapshot
 
-`make audit` loads the raw files into `data/derived/audit.db`, runs the tests, and runs the validation checks (`src/validate.py`). Rows the schema refuses are in `data/derived/rejected.csv`.
+`make audit` loads the raw files into `data/derived/2026-06-15/audit.db`, runs the tests, and runs the validation checks (`src/validate.py`). Rows the schema refuses are in `data/derived/2026-06-15/rejected.csv`.
 
 The counts below are written up by hand. Run `python src/quality.py` to print every one of them from the raw files (`quality.py` never fails, it only counts). Run `python src/validate.py` for the pass/fail checks in [Validation checks](#validation-checks). `quality.py` counts the raw files, so it includes the rows the schema refused. `validate.py` counts the rows that were loaded, so a few of its counts are smaller (for example it finds 31,126 reviews with HTML tags, not 31,158).
 
@@ -69,7 +69,7 @@ The files are clean UTF-8: no byte-order mark, no broken characters like `Ã©`,
 **Rules across rows and tables that the schema can't check on its own. All 8 pass on the June data.**
 
 1. No listing has more than 365 calendar days.
-2. Every calendar date is real and between 2026-06-15 and 2027-07-05.
+2. Every calendar date is real and between the first scrape and a year after the last scrape (2026-06-15 to 2027-07-05 here).
 3. Every listing has calendar days.
 4. Price is at most $10,000 a night.
 5. `number_of_reviews` matches the reviews table.

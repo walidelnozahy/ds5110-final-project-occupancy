@@ -1,4 +1,4 @@
-"""Row-count tests for data/derived/audit.db (`make audit`).
+"""Row-count tests for data/derived/2026-06-15/audit.db (`make audit`).
 
 1. No row goes missing: raw rows = loaded + rejected, for every table.
 2. Every join has the cardinality we expect, so the row count before and
@@ -11,9 +11,11 @@ import sqlite3
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "data" / "raw" / "2026-06-15"
-con = sqlite3.connect(ROOT / "data" / "derived" / "audit.db")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import paths  # noqa: E402  (src/paths.py)
+
+RAW = paths.raw()
+con = sqlite3.connect(paths.derived() / "audit.db")
 failures = []
 
 
@@ -32,7 +34,7 @@ def raw_rows(name):
         return list(csv.DictReader(f))
 
 
-with open(ROOT / "data" / "derived" / "rejected.csv", newline="", encoding="utf-8") as f:
+with open(paths.derived() / "rejected.csv", newline="", encoding="utf-8") as f:
     rejected = [r["table"] for r in csv.DictReader(f)]
 
 # 1. raw = loaded + rejected

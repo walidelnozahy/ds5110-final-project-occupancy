@@ -1,7 +1,10 @@
-"""Clean the June 15 tables (`make model`).
+"""Clean one snapshot's tables (`make model`).
 
-In:  data/derived/audit.db   (built by `make audit`; refused rows are already out)
-Out: data/derived/clean.db   (the same tables, cleaned)
+Run it with `python src/clean.py [--snapshot 2026-09-19]` (default: the June
+build snapshot).
+
+In:  data/derived/<snapshot>/audit.db   (built by src/load_db.py; refused rows are already out)
+Out: data/derived/<snapshot>/clean.db   (the same tables, cleaned)
 
 Fixes the problems in reports/audit.md that cleaning can fix:
   - sentinels: maximum_nights 1125 and 2147483647 mean "no limit", and a
@@ -15,19 +18,20 @@ Everything is done on whole columns with pandas (no loops over rows).
 At the end it reruns the checks in src/validate.py on the clean tables.
 """
 import html
-import re
 import sqlite3
 import sys
-from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import validate  # noqa: E402  (src/validate.py)
+import paths     # src/paths.py
+import validate  # src/validate.py
 
-ROOT = Path(__file__).resolve().parent.parent
-AUDIT_DB = ROOT / "data" / "derived" / "audit.db"
-CLEAN_DB = ROOT / "data" / "derived" / "clean.db"
+SNAPSHOT = paths.snapshot_from_args("Clean one snapshot's audit.db into clean.db.")
+AUDIT_DB = paths.derived(SNAPSHOT) / "audit.db"
+CLEAN_DB = paths.derived(SNAPSHOT) / "clean.db"
+if not AUDIT_DB.exists():
+    sys.exit(f"{AUDIT_DB.relative_to(paths.ROOT)} not found. "
+             f"Run python src/load_db.py --snapshot {SNAPSHOT} first.")
 
 # Text columns that get the HTML and Unicode clean-up.
 TEXT_COLUMNS = {
@@ -88,7 +92,7 @@ for name, df in tables.items():
 clean.commit()
 
 listings = tables["listings"]
-print(f"clean.db: {len(listings):,} listings, {len(tables['calendar']):,} calendar rows, "
+print(f"{CLEAN_DB.relative_to(paths.ROOT)}: {len(listings):,} listings, {len(tables['calendar']):,} calendar rows, "
       f"{len(tables['reviews']):,} reviews (same as audit.db)")
 print(f"  listings with maximum_nights 'no limit', now missing: {listings['no_max_limit'].sum():,}")
 print(f"  listings with minimum_nights over {validate.MAX_MIN_NIGHTS}, now missing: {long_minimum:,}")
@@ -96,5 +100,6 @@ print(f"  listings with minimum_nights over {validate.MAX_MIN_NIGHTS}, now missi
 print("\nChecks on the clean data:")
 errors = validate.validate(clean, skip=validate.NOT_FOR_CLEAN_DATA)
 if errors:
-    sys.exit("\nThe clean data still breaks a rule:\n" + "\n".join(errors))
+    sys.exit(f"\nThe clean {SNAPSHOT} data still breaks a rule. Nothing is fixed silently: "
+             "look at the rows, then decide in the open how to handle them.\n" + "\n".join(errors))
 print("\nThe clean data passes every check that cleaning is meant to fix.")
