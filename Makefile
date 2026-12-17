@@ -1,4 +1,4 @@
-.PHONY: data audit model june september data-changes site report all
+.PHONY: data audit model june september data-changes site report test-snapshot all
 
 # Download the raw snapshots into data/raw/ and check them against MANIFEST.sha256.
 # Phony: it runs every time, so the checksums are checked every time.
@@ -18,6 +18,10 @@ model:
 	python src/clean.py
 	python src/features.py
 	python src/model.py
+
+# Score the locked model once on the held-out September 2026 snapshot.
+test-snapshot:
+	python src/evaluate.py
 
 # Load, clean and build the modelling table for the June build snapshot:
 # data/derived/2026-06-15/.
