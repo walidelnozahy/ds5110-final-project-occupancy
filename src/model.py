@@ -1,6 +1,6 @@
 """Baseline model and preliminary finding (`make model`).
 
-In:  data/derived/listings_model.parquet   (from src/features.py)
+In:  data/derived/2026-06-15/listings_model.parquet   (from src/features.py; the build snapshot only)
 Out: reports/model_scores.csv               (cross-validated scores)
      reports/neighbourhood_unavailability.csv  (the finding: mean + 95% bootstrap interval)
      reports/finding.txt                    (the finding in one paragraph)
@@ -9,8 +9,6 @@ Outcome: each listing's unavailable share. The 341 listings that are unavailable
 every night are left out: they look blocked by the host, not booked
 (reports/audit.md, limit 1). The finding says how much they would change it.
 """
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -21,13 +19,14 @@ from sklearn.model_selection import GroupKFold, KFold, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
+import paths  # src/paths.py
+
 SEED = 5110          # one fixed seed for every split and resample
 N_RESAMPLES = 2000   # bootstrap resamples per neighbourhood
 MIN_LISTINGS = 30    # smallest neighbourhood the headline compares (fewer gives a shaky interval)
-ROOT = Path(__file__).resolve().parent.parent
-REPORTS = ROOT / "reports"
+REPORTS = paths.ROOT / "reports"
 
-table = pd.read_parquet(ROOT / "data" / "derived" / "listings_model.parquet")
+table = pd.read_parquet(paths.derived() / "listings_model.parquet")
 data = table[table["always_unavailable"] == 0].copy()
 
 # The text feature. The same for every row, so it learns nothing from the data and can sit outside the pipeline.

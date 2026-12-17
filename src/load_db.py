@@ -1,23 +1,41 @@
-"""Build data/derived/audit.db from the June 15 raw files (`make audit`).
+"""Build data/derived/<snapshot>/audit.db from one snapshot's raw files (`make audit`).
+
+Run it with `python src/load_db.py [--snapshot 2026-09-19]` (default: the June
+build snapshot).
 
 Same idea as the Week 6 registrar load.py: the schema decides which rows are
 bad. Every refused row is saved with SQLite's error message to
-data/derived/rejected.csv. `raw_listings` keeps listings.csv.gz as text, so
-the quality checks (src/validate.py) can see what the typed `listings` table no
-longer shows. The raw files are never edited.
+data/derived/<snapshot>/rejected.csv. `raw_listings` keeps listings.csv.gz as
+text, so the quality checks (src/validate.py) can see what the typed `listings`
+table no longer shows. The raw files are never edited.
 """
 import csv
 import gzip
 import json
 import sqlite3
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "data" / "raw" / "2026-06-15"
-DB = ROOT / "data" / "derived" / "audit.db"
-REJECTED = ROOT / "data" / "derived" / "rejected.csv"
+import paths  # src/paths.py
+
+ROOT = paths.ROOT
+SNAPSHOT = paths.snapshot_from_args("Load one snapshot's raw files into audit.db.")
+RAW = paths.raw(SNAPSHOT)
+DB = paths.derived(SNAPSHOT) / "audit.db"
+REJECTED = paths.derived(SNAPSHOT) / "rejected.csv"
 TABLES = ("neighbourhoods", "hosts", "listings", "calendar", "reviews")
+
+# The raw columns this script reads. A snapshot without one of them stops here,
+# with the names, instead of failing halfway through the load.
+NEEDED = {
+    "listings.csv.gz": ["id", "host_id", "host_name", "host_since", "host_location", "host_profile_url",
+                        "host_is_superhost", "host_identity_verified", "host_total_listings_count",
+                        "neighbourhood_cleansed", "name", "description", "latitude", "longitude",
+                        "property_type", "room_type", "accommodates", "bedrooms", "price",
+                        "minimum_nights", "maximum_nights", "has_availability", "availability_365",
+                        "number_of_reviews", "review_scores_rating", "license", "last_scraped"],
+    "calendar.csv.gz": ["listing_id", "date", "available", "minimum_nights", "maximum_nights"],
+    "reviews.csv.gz": ["id", "listing_id", "date", "reviewer_id", "reviewer_name", "comments"],
+}
 
 # STRICT tables need SQLite 3.37 or newer.
 if sqlite3.sqlite_version_info < (3, 37, 0):
@@ -50,6 +68,14 @@ def read(name):
     with gzip.open(RAW / name, "rt", newline="", encoding="utf-8") as f:
         yield from csv.DictReader(f)
 
+
+for name, needed in NEEDED.items():
+    with gzip.open(RAW / name, "rt", newline="", encoding="utf-8") as f:
+        header = next(csv.reader(f))
+    missing = [c for c in needed if c not in header]
+    if missing:
+        sys.exit(f"{(RAW / name).relative_to(ROOT)} has no column {', '.join(missing)}. "
+                 "The load needs it, so it stops here.")
 
 DB.parent.mkdir(parents=True, exist_ok=True)
 DB.unlink(missing_ok=True)                      # the database is derived: rebuild it
@@ -129,4 +155,5 @@ for table in TABLES:
     refused = sum(1 for t, _, _ in rejected if t == table)
     print(f"{table:15s} {loaded:>9,} loaded  {refused:>6,} rejected")
 print(f"{'raw_listings':15s} {len(listings):>9,} copied as text")
+print(f"Snapshot {SNAPSHOT}: {DB.relative_to(ROOT)}")
 print(f"Rejected rows and why: {REJECTED.relative_to(ROOT)}")

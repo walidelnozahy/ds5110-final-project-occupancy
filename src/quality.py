@@ -3,7 +3,7 @@
 Run it with `python src/quality.py`. It is not part of `make audit`: it never
 fails, it only prints counts. Every number in "Quality findings" in
 reports/audit.md comes from here (the checks that pass or fail are in
-src/validate.py). Reads the raw files and data/derived/rejected.csv. Changes nothing.
+src/validate.py). Reads the raw files and data/derived/2026-06-15/rejected.csv. Changes nothing.
 
 Counts here are over the raw files, so they include rows the schema refused.
 src/validate.py counts the rows that were loaded into audit.db, so a few of its
@@ -12,18 +12,17 @@ counts are smaller (for example HTML tags in reviews).
 import gzip
 import json
 import unicodedata
-from pathlib import Path
-
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "data" / "raw" / "2026-06-15"
+import paths  # src/paths.py
+
+RAW = paths.raw()
 
 # keep_default_na=False: keep every cell as written, so a blank stays ''.
 listings = pd.read_csv(RAW / "listings.csv.gz", dtype=str, keep_default_na=False)
 calendar = pd.read_csv(RAW / "calendar.csv.gz", dtype=str, keep_default_na=False)
 reviews = pd.read_csv(RAW / "reviews.csv.gz", dtype=str, keep_default_na=False)
-rejected = pd.read_csv(ROOT / "data" / "derived" / "rejected.csv")
+rejected = pd.read_csv(paths.derived() / "rejected.csv")
 
 
 def show(count, what):

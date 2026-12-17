@@ -1,10 +1,11 @@
-"""Validation checks on data/derived/audit.db (`make audit`).
+"""Validation checks on data/derived/<snapshot>/audit.db (`make audit`).
 
 The schema already refuses bad rows one at a time. These checks cover rules
 across rows and tables. Like the Week 8 validate(): collect every failure,
 then stop and list them all. The script exits with status 1 if any check fails.
 
-Run it with `python src/validate.py [path/to/audit.db]`.
+Run it with `python src/validate.py [path/to/audit.db]` (default: the June
+build snapshot's audit.db).
 
 The first 8 checks are the rules the June data keeps. The last 9 look for
 problems the June data has: they run on `raw_listings` (listings.csv.gz as
@@ -17,7 +18,9 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-DB = Path(__file__).resolve().parent.parent / "data" / "derived" / "audit.db"
+import paths  # src/paths.py
+
+DB = paths.derived() / "audit.db"
 
 # Signs of a wrong encoding (Week 5): UTF-8 read as Latin-1 ("CafÃ©"),
 # or the replacement character left by a failed decode.
@@ -66,9 +69,13 @@ def placeholder_sql(con):
 CHECKS = [
     ("calendar: no listing has more than 365 days",
      "SELECT listing_id FROM calendar GROUP BY listing_id HAVING COUNT(*) > 365"),
-    ("calendar: every date is real and between 2026-06-15 and 2027-07-05",
+    # A listing's calendar starts on the day it was scraped and runs for a year. Listings
+    # are scraped over a few days, so the snapshot's range runs from the first scrape to a
+    # year after the last one (June: 2026-06-15 to 2027-07-05; September: 2026-09-19 to 2027-09-19).
+    ("calendar: every date is real and between the first scrape and a year after the last scrape",
      "SELECT listing_id FROM calendar WHERE date(date) IS NOT date "
-     "OR date NOT BETWEEN '2026-06-15' AND '2027-07-05'"),
+     "OR date NOT BETWEEN (SELECT MIN(last_scraped) FROM listings) "
+     "AND (SELECT date(MAX(last_scraped), '+1 year', '-1 day') FROM listings)"),
     ("listings: every listing has calendar days",
      "SELECT listing_id FROM listings WHERE listing_id NOT IN (SELECT listing_id FROM calendar)"),
     ("listings: price is at most $10,000 a night",

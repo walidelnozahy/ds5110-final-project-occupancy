@@ -1,17 +1,25 @@
 """Build the modelling table: one row per listing (`make model`).
 
-In:  data/derived/clean.db                (from src/clean.py)
-     sql/occupancy.sql                    (our measure, per listing)
-Out: data/derived/listings_model.parquet
+Run it with `python src/features.py [--snapshot 2026-09-19]` (default: the June
+build snapshot).
+
+In:  data/derived/<snapshot>/clean.db                (from src/clean.py)
+     sql/occupancy.sql                               (our measure, per listing)
+Out: data/derived/<snapshot>/listings_model.parquet
 """
 import sqlite3
-from pathlib import Path
+import sys
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
-CLEAN_DB = ROOT / "data" / "derived" / "clean.db"
-OUT = ROOT / "data" / "derived" / "listings_model.parquet"
+import paths  # src/paths.py
+
+ROOT = paths.ROOT
+SNAPSHOT = paths.snapshot_from_args("Build one snapshot's modelling table from clean.db.")
+CLEAN_DB = paths.derived(SNAPSHOT) / "clean.db"
+OUT = paths.derived(SNAPSHOT) / "listings_model.parquet"
+if not CLEAN_DB.exists():
+    sys.exit(f"{CLEAN_DB.relative_to(ROOT)} not found. Run python src/clean.py --snapshot {SNAPSHOT} first.")
 
 LISTING_COLUMNS = ["listing_id", "host_id", "neighbourhood", "room_type", "accommodates", "bedrooms",
                    "price", "minimum_nights", "maximum_nights", "no_max_limit", "number_of_reviews",

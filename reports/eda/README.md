@@ -1,6 +1,6 @@
 # Exploratory plots
 
-Made by `python src/eda.py` from `data/derived/listings_model.parquet`. Plot 01 uses all 4,378 listings (including the 341 unavailable every night); plots 07–11 use the same 4,037 listings as the model (`always_unavailable == 0`). These plots come before any summary of the finding. Don't edit this file by hand: rerun the script.
+Made by `python src/eda.py` from `data/derived/2026-06-15/listings_model.parquet`. Plot 01 uses all 4,378 listings (including the 341 unavailable every night); plots 07–11 use the same 4,037 listings as the model (`always_unavailable == 0`). These plots come before any summary of the finding. Don't edit this file by hand: rerun the script.
 
 The Occupancy question also asks about seasons. This step does not plot them: in one snapshot, season and distance from the scrape date are mixed (`reports/audit.md`, limit 2). Seasonal EDA waits for the final.
 
