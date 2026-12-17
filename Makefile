@@ -1,4 +1,4 @@
-.PHONY: data audit model all
+.PHONY: data audit model data-changes all
 
 # Download the raw snapshots into data/raw/ and check them against MANIFEST.sha256.
 # Phony: it runs every time, so the checksums are checked every time.
@@ -19,7 +19,17 @@ model:
 	python src/features.py
 	python src/model.py
 
-# Run the full prototype pipeline from raw data through model, finding, and EDA plots.
+# Build the September test snapshot with the same load, clean and features as June,
+# then compare it with June check by check: results/data_changes.csv.
+# Needs June built first (make audit and make model, or make all).
+data-changes: data
+	python src/load_db.py --snapshot 2026-09-19
+	python src/clean.py --snapshot 2026-09-19
+	python src/features.py --snapshot 2026-09-19
+	python src/data_changes.py
+
+# Run the full prototype pipeline from raw data through model, finding, EDA plots,
+# and the September data check (results/data_changes.csv).
 # Builds audit.db and runs the tests first, without stopping on the expected raw-data
 # failure in src/validate.py.
 all: data
@@ -30,3 +40,7 @@ all: data
 	python src/features.py
 	python src/model.py
 	python src/eda.py
+	python src/load_db.py --snapshot 2026-09-19
+	python src/clean.py --snapshot 2026-09-19
+	python src/features.py --snapshot 2026-09-19
+	python src/data_changes.py

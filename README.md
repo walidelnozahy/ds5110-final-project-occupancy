@@ -35,7 +35,8 @@ Run commands inside the activated `.venv`, so `python` is the project's Python.
 ### Other Make targets
 
 - **`make model`:** runs only `src/clean.py`, `src/features.py`, and `src/model.py` for quick reruns once `data/derived/2026-06-15/audit.db` exists.
-- **`make audit`:** runs `make data`, loads `data/derived/2026-06-15/audit.db`, runs the tests in `tests/`, and runs `src/validate.py` directly on the uncleaned June 15 data. It stops with exit status 1 on purpose because 9 of the 17 rules fail on the raw snapshot (documented in `reports/audit.md`). `make all` does not stop because of this raw-data failure. To print every count in `reports/audit.md` from the raw files, run `python src/quality.py`.
+- **`make audit`:** runs `make data`, loads `data/derived/2026-06-15/audit.db`, runs the tests in `tests/`, and runs `src/validate.py` directly on the uncleaned June 15 data. It stops with exit status 1 on purpose because 9 of the 17 rules fail on the raw snapshot (documented in `reports/audit.md`). `make all` does not stop because of this raw-data failure. To print every count in `reports/audit.md` from the raw files, run `python src/quality.py` (add `--snapshot 2026-09-19` for September).
+- **`make data-changes`:** builds the September snapshot with the same load, clean and features as June, then writes `results/data_changes.csv`: June vs September for every check (row counts, new and dropped listings, columns, every quality count). Needs June built first (`make all`, or `make audit` and `make model`). `make all` runs it too.
 
 **Windows:** `make` isn't installed by default. Either run the commands in WSL, or run the scripts in order: `python src/download_data.py`, `python src/load_db.py`, `python tests/test_row_counts.py`, `python tests/test_validate.py`, `python src/clean.py`, `python src/features.py`, `python src/model.py`, and `python src/eda.py`.
 
