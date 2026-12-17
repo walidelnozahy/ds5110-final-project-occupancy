@@ -35,7 +35,9 @@ Run commands inside the activated `.venv`, so `python` is the project's Python.
 ### Other Make targets
 
 - **`make model`:** runs only `src/clean.py`, `src/features.py`, and `src/model.py` for quick reruns once `data/derived/2026-06-15/audit.db` exists.
-- **`make audit`:** runs `make data`, loads `data/derived/2026-06-15/audit.db`, runs the tests in `tests/`, and runs `src/validate.py` directly on the uncleaned June 15 data. It stops with exit status 1 on purpose because 9 of the 17 rules fail on the raw snapshot (documented in `reports/audit.md`). `make all` does not stop because of this raw-data failure. To print every count in `reports/audit.md` from the raw files, run `python src/quality.py`.
+- **`make audit`:** runs `make data`, loads `data/derived/2026-06-15/audit.db`, runs the tests in `tests/`, and runs `src/validate.py` directly on the uncleaned June 15 data. It stops with exit status 1 on purpose because 9 of the 17 rules fail on the raw snapshot (documented in `reports/audit.md`). `make all` does not stop because of this raw-data failure. To print every count in `reports/audit.md` from the raw files, run `python src/quality.py` (add `--snapshot 2026-09-19` for September).
+- **`make june` / `make september`:** load, clean and build the modelling table for one snapshot, in `data/derived/2026-06-15/` or `data/derived/2026-09-19/`. September goes through exactly the same steps as June. `make september` is the one place that builds September; targets that need it depend on it.
+- **`make data-changes`:** runs `make june` and `make september`, then writes `results/data_changes.csv`: June vs September for every check (row counts, new and dropped listings, columns, every quality count). Works on a fresh clone. `make all` runs it too.
 
 **Windows:** `make` isn't installed by default. Either run the commands in WSL, or run the scripts in order: `python src/download_data.py`, `python src/load_db.py`, `python tests/test_row_counts.py`, `python tests/test_validate.py`, `python src/clean.py`, `python src/features.py`, `python src/model.py`, and `python src/eda.py`.
 

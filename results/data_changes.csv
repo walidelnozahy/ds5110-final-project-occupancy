@@ -1,0 +1,85 @@
+check,june,september,change
+rows in listings.csv.gz,4378,4368,-10
+rows in calendar.csv.gz,1611110,1594327,-16783
+rows in reviews.csv.gz,252910,267731,14821
+hosts in listings.csv.gz,1406,1395,-11
+listings in both snapshots,3960,3960,0
+listings only in this snapshot (June: dropped by September; September: new),418,408,-10
+columns in listings.csv.gz,90,90,0
+listings columns only in this snapshot (June: removed; September: added),0,0,0
+listings in the modelling table (loaded and cleaned),4378,4329,-49
+listings unavailable every night (left out of the finding),341,444,103
+listings in the finding (at least one open night),4037,3885,-152
+exact duplicate rows in listings,0,0,0
+exact duplicate rows in calendar,0,0,0
+exact duplicate rows in reviews,0,0,0
+hosts with the same id but different details,4,0,-4
+"listings with the same host, name and coordinates",133,132,-1
+"reviews by the same person, same listing, same day",5,8,3
+"reviews by the same person, same listing, same day, with the same text",0,2,2
+"listings with the same host, name, location, room type, size and bedrooms",111,114,3
+hosts with a different host_name on different listings,0,0,0
+hosts with a different host_since on different listings,0,0,0
+hosts with a different host_location on different listings,0,0,0
+hosts with a different host_profile_url on different listings,4,0,-4
+hosts with a different host_is_superhost on different listings,0,0,0
+hosts with a different host_identity_verified on different listings,0,0,0
+hosts with a different host_total_listings_count on different listings,0,0,0
+listings refused by the schema,0,39,39
+"of those, listings with a blank minimum_nights",0,39,39
+calendar rows for listings not in the listings file,13140,0,-13140
+listings behind those rows,36,0,-36
+calendar rows of listings the schema refused,0,14242,14242
+reviews for listings not in the listings file,493,0,-493
+reviews of listings the schema refused,0,1887,1887
+calendar rows with max nights below min nights,89,8,-81
+files starting with a byte-order mark (BOM),0,0,0
+listings.name: broken characters like 'Ã©',0,0,0
+listings.name: replacement character,0,0,0
+listings.name: HTML tags like <br />,0,0,0
+listings.name: HTML codes like &#39;,0,0,0
+listings.name: not in NFC form,0,0,0
+listings.name: spaces at the start or end,0,0,0
+listings.description: broken characters like 'Ã©',0,0,0
+listings.description: replacement character,0,0,0
+listings.description: HTML tags like <br />,1715,1733,18
+listings.description: HTML codes like &#39;,3,3,0
+listings.description: not in NFC form,0,0,0
+listings.description: spaces at the start or end,0,1,1
+reviews.comments: broken characters like 'Ã©',0,0,0
+reviews.comments: replacement character,0,0,0
+reviews.comments: HTML tags like <br />,31158,33310,2152
+reviews.comments: HTML codes like &#39;,6,6,0
+reviews.comments: not in NFC form,1,2,1
+reviews.comments: spaces at the start or end,6800,6825,25
+reviews.reviewer_name: broken characters like 'Ã©',0,0,0
+reviews.reviewer_name: replacement character,0,0,0
+reviews.reviewer_name: HTML tags like <br />,0,0,0
+reviews.reviewer_name: HTML codes like &#39;,23,0,-23
+reviews.reviewer_name: not in NFC form,0,0,0
+reviews.reviewer_name: spaces at the start or end,2,0,-2
+listings with maximum_nights = 1125 (Airbnb's 'no limit'),1803,1675,-128
+listings with maximum_nights = 2147483647 (largest 32-bit number),9,7,-2
+listings with minimum_nights over 365 (a stay longer than a year),1,1,0
+listings with a blank minimum_nights,0,39,39
+calendar rows with maximum_nights = 1125 (Airbnb's 'no limit'),630278,578446,-51832
+calendar rows with maximum_nights = 2147483647 (largest 32-bit number),2520,2453,-67
+calendar rows with minimum_nights over 365 (a stay longer than a year),365,365,0
+calendar rows with a blank minimum_nights,0,0,0
+listings.host_about: placeholder word like 'None' or 'N/A' instead of empty,1,1,0
+listings.host_verifications: placeholder word like 'None' or 'N/A' instead of empty,4378,4368,-10
+listings columns blank in every row,12,13,1
+licenses that say 'Exempt: ...',576,545,-31
+listings with no rating,901,789,-112
+"of those, listings with no reviews yet",901,789,-112
+listings with no price,685,882,197
+"prices with a comma, like '$1,200.00'",154,88,-66
+"prices that are not in the form '$1,200.00'",0,0,0
+prices of 0 or less,0,0,0
+prices under $20,72,0,-72
+"prices over $1,000",153,87,-66
+listings whose price comes from a quote for set dates,3922,3846,-76
+quotes that are a monthly average,1315,1269,-46
+quotes with a discount,923,1178,255
+quotes that came back 'unavailable',199,218,19
+"quotes with more than 2 decimals, like 146.2068965517241379310344828",1451,1241,-210
