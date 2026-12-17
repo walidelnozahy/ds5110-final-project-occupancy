@@ -1,4 +1,4 @@
-.PHONY: data audit model all
+.PHONY: data audit model report all
 
 # Download the raw snapshots into data/raw/ and check them against MANIFEST.sha256.
 # Phony: it runs every time, so the checksums are checked every time.
@@ -19,7 +19,11 @@ model:
 	python src/features.py
 	python src/model.py
 
-# Run the full prototype pipeline from raw data through model, finding, and EDA plots.
+# Build the final PDF report from reports/sections/*.md and results/metrics.json.
+report:
+	python src/build_report.py
+
+# Run the full prototype pipeline from raw data through model, finding, EDA plots, and report.
 # Builds audit.db and runs the tests first, without stopping on the expected raw-data
 # failure in src/validate.py.
 all: data
@@ -30,3 +34,4 @@ all: data
 	python src/features.py
 	python src/model.py
 	python src/eda.py
+	python src/build_report.py
