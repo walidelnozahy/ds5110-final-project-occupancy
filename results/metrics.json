@@ -19,6 +19,18 @@
         "r2_sd": 0.03377993644151109,
         "mae_mean": 0.24153410402865375,
         "mae_sd": 0.006659264009779912
+      },
+      "improved_no_price": {
+        "r2_mean": -0.006101889978724651,
+        "r2_sd": 0.03451849215935163,
+        "mae_mean": 0.2408676975659736,
+        "mae_sd": 0.006499364690120892
+      },
+      "improved_random_split": {
+        "r2_mean": 0.09619259915892972,
+        "r2_sd": 0.025435915383461554,
+        "mae_mean": 0.22832169710477573,
+        "mae_sd": 0.0053960508074957355
       }
     },
     "finding": {
@@ -41,6 +53,15 @@
         "low": 0.06023467058056099,
         "high": 0.30300288991034446,
         "listings": 58
+      },
+      "neighbourhoods_compared": 23,
+      "top_largest_host_share": 0.4009433962264151,
+      "always_unavailable": 341,
+      "with_always_unavailable": {
+        "mean": 0.40706584891386677,
+        "low": 0.37824919659353473,
+        "high": 0.4383753542267249,
+        "listings": 4378
       }
     }
   },
@@ -498,5 +519,11 @@
       "september": 545,
       "change": -31
     }
+  },
+  "september_data": {
+    "listings_in_file": 4368,
+    "refused": 39,
+    "loaded": 4329,
+    "always_unavailable": 444
   }
 }

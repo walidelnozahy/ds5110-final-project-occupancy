@@ -89,8 +89,9 @@ table["change"] = table["september"] - table["june"]
 OUT.parent.mkdir(exist_ok=True)
 table.to_csv(OUT, index=False)
 
-# The counts the report quotes, in results/metrics.json → "data" (other blocks are kept),
-# e.g. {{data.listings.june:,}} or {{data.refused.september}}.
+# The counts the report quotes, in results/metrics.json (the other blocks are kept):
+#   "data": June, September and change for each check below, e.g. {{data.listings.june:,}} (§2)
+#   "september_data": a few September counts, e.g. {{september_data.refused}} (§5)
 REPORT_KEYS = {
     "listings": "rows in listings.csv.gz",
     "calendar_rows": "rows in calendar.csv.gz",
@@ -114,6 +115,12 @@ METRICS = paths.ROOT / "results" / "metrics.json"
 metrics = json.loads(METRICS.read_text(encoding="utf-8")) if METRICS.exists() else {}
 metrics["data"] = {key: {col: int(by_check.loc[check, col]) for col in ["june", "september", "change"]}
                    for key, check in REPORT_KEYS.items()}
+metrics["september_data"] = {
+    "listings_in_file": int(by_check.loc["rows in listings.csv.gz", "september"]),
+    "refused": int(by_check.loc["listings refused by the schema", "september"]),
+    "loaded": int(by_check.loc["listings in the modelling table (loaded and cleaned)", "september"]),
+    "always_unavailable": int(by_check.loc["listings unavailable every night (left out of the finding)", "september"]),
+}
 METRICS.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
 
 print(f"\n{OUT.relative_to(paths.ROOT).as_posix()}: {len(table)} checks, "
