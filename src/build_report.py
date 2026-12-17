@@ -41,15 +41,16 @@ def _fill_placeholders(text: str, flat: dict[str, Any]) -> str:
     missing: list[str] = []
 
     def repl(match: re.Match[str]) -> str:
-        key = match.group(1).strip()
+        key, _, spec = match.group(1).strip().partition(":")
         if key not in flat:
             missing.append(key)
             return match.group(0)
         val = flat[key]
+        if spec:
+            return format(val, spec)
         if isinstance(val, float):
             return f"{val:.3f}"
         return str(val)
-
     filled = re.sub(r"\{\{([^}]+)\}\}", repl, text)
     if missing:
         raise KeyError(
