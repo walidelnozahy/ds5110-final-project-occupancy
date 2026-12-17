@@ -28,7 +28,7 @@ def main() -> None:
     ax.set_yticklabels(df["neighbourhood"])
     ax.set_xlabel("Share of nights unavailable (%)")
     ax.set_ylabel("Boston neighbourhood")
-    ax.set_title("Boston Airbnb Calendar Unavailability by Neighbourhood (95% Host-Resampled CI)")
+    ax.set_title("Share of nights unavailable, by Boston neighbourhood")
     ax.grid(axis="x", alpha=0.25)
     fig.tight_layout()
     fig.savefig(OUT_PNG, dpi=200)
