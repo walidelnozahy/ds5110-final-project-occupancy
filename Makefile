@@ -1,4 +1,4 @@
-.PHONY: data audit model june september data-changes site report test-snapshot all
+.PHONY: data audit model june september data-changes seasons site report test-snapshot all
 
 # Download the raw snapshots into data/raw/ and check them against MANIFEST.sha256.
 # Phony: it runs every time, so the checksums are checked every time.
@@ -42,6 +42,12 @@ september: data
 data-changes: june september
 	python src/data_changes.py
 
+# Unavailable share by calendar month for both snapshots, with host-resampled intervals:
+# results/seasons.csv and reports/figures/seasons_by_month.png. Not used in the model.
+# Builds both snapshots first, so it works on a fresh clone.
+seasons: june september
+	python src/seasons.py
+
 # Build the plain-language website page and figure in docs/.
 site:
 	python src/site_figure.py
@@ -51,7 +57,7 @@ report:
 	python src/build_report.py
 
 # Run the full pipeline from raw data through model, finding, EDA plots, the September
-# data check, site, and report. Builds audit.db and runs the tests first, without
+# data check, seasons, site, and report. Builds audit.db and runs the tests first, without
 # stopping on the expected raw-data failure in src/validate.py.
 all: data
 	python src/load_db.py
@@ -63,5 +69,6 @@ all: data
 	python src/eda.py
 	$(MAKE) september
 	python src/data_changes.py
+	python src/seasons.py
 	python src/site_figure.py
 	python src/build_report.py
