@@ -5,6 +5,7 @@ build snapshot).
 
 In:  data/derived/<snapshot>/clean.db                (from src/clean.py)
      sql/occupancy.sql                               (our measure, per listing)
+     sql/listing_facts.sql                           (licence, superhost, reviews per month)
 Out: data/derived/<snapshot>/listings_model.parquet
 """
 import sqlite3
@@ -28,11 +29,14 @@ LISTING_COLUMNS = ["listing_id", "host_id", "neighbourhood", "room_type", "accom
 con = sqlite3.connect(CLEAN_DB)
 listings = pd.read_sql(f"SELECT {', '.join(LISTING_COLUMNS)} FROM listings", con)
 occupancy = pd.read_sql((ROOT / "sql" / "occupancy.sql").read_text(), con)
+facts = pd.read_sql((ROOT / "sql" / "listing_facts.sql").read_text(), con)
 
-# One-to-one join: every listing has exactly one row in `occupancy`, so the row count must not change.
-table = listings.merge(occupancy, on="listing_id", how="left", validate="one_to_one")
-assert len(table) == len(listings), f"{len(listings):,} listings before the join, {len(table):,} after"
+# One-to-one joins: every listing has exactly one row in `occupancy` and in `facts`, so the row count must not change.
+table = (listings.merge(occupancy, on="listing_id", how="left", validate="one_to_one")
+         .merge(facts, on="listing_id", how="left", validate="one_to_one"))
+assert len(table) == len(listings), f"{len(listings):,} listings before the joins, {len(table):,} after"
 assert table["unavailable_share"].notna().all(), "a listing has no calendar nights"
+assert table["reviews_per_month"].notna().all(), "a listing is missing from listing_facts.sql"
 
 table.to_parquet(OUT, index=False)
 print(f"{OUT.relative_to(ROOT)}: {len(table):,} listings, {table.shape[1]} columns")
