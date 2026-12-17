@@ -36,6 +36,7 @@ Run commands inside the activated `.venv`, so `python` is the project's Python.
 
 - **`make model`:** runs only `src/clean.py`, `src/features.py`, and `src/model.py` for quick reruns once `data/derived/2026-06-15/audit.db` exists.
 - **`make audit`:** runs `make data`, loads `data/derived/2026-06-15/audit.db`, runs the tests in `tests/`, and runs `src/validate.py` directly on the uncleaned June 15 data. It stops with exit status 1 on purpose because 9 of the 17 rules fail on the raw snapshot (documented in `reports/audit.md`). `make all` does not stop because of this raw-data failure. To print every count in `reports/audit.md` from the raw files, run `python src/quality.py`.
+- **`make seasons`:** writes `results/seasons.csv` and `reports/figures/seasons_by_month.png`: the mean unavailable share per calendar month for each snapshot, with 95% intervals that resample hosts, on the same listings as the finding. Not used in the model. Needs both snapshots built (June with `make all`; September with `load_db.py`, `clean.py` and `features.py` with `--snapshot 2026-09-19`).
 
 **Windows:** `make` isn't installed by default. Either run the commands in WSL, or run the scripts in order: `python src/download_data.py`, `python src/load_db.py`, `python tests/test_row_counts.py`, `python tests/test_validate.py`, `python src/clean.py`, `python src/features.py`, `python src/model.py`, and `python src/eda.py`.
 

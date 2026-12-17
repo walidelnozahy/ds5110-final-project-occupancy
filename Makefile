@@ -1,4 +1,4 @@
-.PHONY: data audit model all
+.PHONY: data audit model seasons all
 
 # Download the raw snapshots into data/raw/ and check them against MANIFEST.sha256.
 # Phony: it runs every time, so the checksums are checked every time.
@@ -18,6 +18,13 @@ model:
 	python src/clean.py
 	python src/features.py
 	python src/model.py
+
+# Unavailable share by calendar month for both snapshots, with host-resampled intervals:
+# results/seasons.csv and reports/figures/seasons_by_month.png. Not used in the model.
+# Needs both snapshots built: June (make all) and September (load_db.py, clean.py and
+# features.py with --snapshot 2026-09-19).
+seasons:
+	python src/seasons.py
 
 # Run the full prototype pipeline from raw data through model, finding, and EDA plots.
 # Builds audit.db and runs the tests first, without stopping on the expected raw-data
