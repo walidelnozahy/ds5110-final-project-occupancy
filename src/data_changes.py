@@ -16,6 +16,7 @@ rest are every count from src/quality.py, run once per snapshot. Where a row
 says "only in this snapshot", the June number is what September dropped and
 the September number is what it added.
 """
+import json
 import sys
 
 import pandas as pd
@@ -86,6 +87,19 @@ table = pd.DataFrame(rows, columns=["check", "june", "september"])
 table["change"] = table["september"] - table["june"]
 OUT.parent.mkdir(exist_ok=True)
 table.to_csv(OUT, index=False)
+
+# The September counts the report quotes, in results/metrics.json → "september_data".
+# The other blocks (build, test, failure) are kept as they are.
+by_check = table.set_index("check")["september"]
+metrics_file = paths.ROOT / "results" / "metrics.json"
+metrics = json.loads(metrics_file.read_text()) if metrics_file.exists() else {}
+metrics["september_data"] = {
+    "listings_in_file": int(by_check["rows in listings.csv.gz"]),
+    "refused": int(by_check["listings refused by the schema"]),
+    "loaded": int(by_check["listings in the modelling table (loaded and cleaned)"]),
+    "always_unavailable": int(by_check["listings unavailable every night (left out of the finding)"]),
+}
+metrics_file.write_text(json.dumps(metrics, indent=2) + "\n")
 
 print(f"\n{OUT.relative_to(paths.ROOT).as_posix()}: {len(table)} checks, "
       f"{(table['change'] != 0).sum()} changed between {JUNE} and {SEPTEMBER}\n")
