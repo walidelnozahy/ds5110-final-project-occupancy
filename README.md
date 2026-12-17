@@ -29,7 +29,7 @@ Run commands inside the activated `.venv`, so `python` is the project's Python.
 2. **Load & tests (`src/load_db.py`, `tests/test_row_counts.py`, `tests/test_validate.py`):** builds `data/derived/2026-06-15/audit.db` from the June 15 snapshot using `sql/schema.sql`, logs rejected rows to `data/derived/2026-06-15/rejected.csv`, and verifies row counts and validation unit tests.
 3. **Cleaning & checks (`src/clean.py`):** builds `data/derived/2026-06-15/clean.db` (fixing HTML tags/entities, `maximum_nights` sentinels, and `minimum_nights > 365`) and runs `src/validate.py` on the cleaned tables.
 4. **Occupancy measure (`src/features.py`, `sql/occupancy.sql`):** computes each listing's unavailable share and `always_unavailable` flag in SQL and writes `data/derived/2026-06-15/listings_model.parquet`.
-5. **Baseline model & finding (`src/model.py`):** fits the host-grouped linear regression pipeline and host-clustered bootstrap intervals, writing `reports/model_scores.csv`, `reports/neighbourhood_unavailability.csv`, and `reports/finding.txt`.
+5. **Baseline model & finding (`src/model.py`):** fits the host-grouped linear regression pipeline and host-clustered bootstrap intervals, writing `reports/model_scores.csv`, `reports/neighbourhood_unavailability.csv`, and `reports/finding.txt`. It also saves the locked model, fitted on all June listings, to `data/derived/model.joblib`, the scores and finding to `results/metrics.json` (`build`), and one out-of-fold prediction per listing to `results/predictions.csv`.
 6. **EDA plots (`src/eda.py`):** generates the 11 distribution and pairwise plots plus `reports/eda/README.md` in `reports/eda/`.
 
 ### Other Make targets
