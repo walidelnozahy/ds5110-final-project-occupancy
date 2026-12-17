@@ -1,6 +1,6 @@
 # Boston Airbnb Calendar Unavailability
 
-On average, **35.7%** of calendar nights across active Boston Airbnb listings were marked unavailable in June 2026 (95% interval: 32.8%–38.6%), and that pattern **is awaiting the September 2026 check**.
+Boston Airbnb listings were unavailable on **36%** of their nights in June 2026, but it depends a lot on the neighbourhood: **50%** in Beacon Hill, only **18%** in Chinatown. This pattern **held in the September 2026 check**.
 
 ![Average share of nights unavailable across Boston neighbourhoods with 95% host-resampled confidence intervals](neighbourhood_unavailability.png)
 
