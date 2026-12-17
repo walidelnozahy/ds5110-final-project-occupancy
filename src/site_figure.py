@@ -44,7 +44,7 @@ def main() -> None:
 
     page = f"""# Boston Airbnb Calendar Unavailability
 
-On average, **{b_overall['mean']*100:.1f}%** of calendar nights across active Boston Airbnb listings were marked unavailable in June 2026 (95% interval: {b_overall['low']*100:.1f}%–{b_overall['high']*100:.1f}%), and that pattern **{held_str}**.
+Boston Airbnb listings were unavailable on **{b_overall['mean']*100:.0f}%** of their nights in June 2026, but it depends a lot on the neighbourhood: **{metrics['build']['finding']['top']['mean']*100:.0f}%** in {metrics['build']['finding']['top']['neighbourhood']}, only **{metrics['build']['finding']['bottom']['mean']*100:.0f}%** in {metrics['build']['finding']['bottom']['neighbourhood']}. This pattern **{held_str}**.
 
 ![Average share of nights unavailable across Boston neighbourhoods with 95% host-resampled confidence intervals](neighbourhood_unavailability.png)
 
