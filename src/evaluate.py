@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, r2_score
 
-from model import bootstrap
+from model import bootstrap, prepare
 
 SEPT_PARQUET = Path("data/derived/2026-09-19/listings_model.parquet")
 MODEL_PATH = Path("data/derived/model.joblib")
@@ -23,7 +23,7 @@ def main() -> None:
     metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
     june = metrics["build"]["finding"]
 
-    df = pd.read_parquet(SEPT_PARQUET)
+    df = prepare(pd.read_parquet(SEPT_PARQUET))
     active = df[df["always_unavailable"] == 0].copy()
 
     model = joblib.load(MODEL_PATH)
