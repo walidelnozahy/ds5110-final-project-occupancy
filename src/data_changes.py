@@ -9,6 +9,7 @@ In:  data/raw/<snapshot>/                              (listings, calendar, revi
      data/derived/<snapshot>/rejected.csv, audit.db     (from src/load_db.py)
      data/derived/<snapshot>/listings_model.parquet     (from src/features.py)
 Out: results/data_changes.csv   one row per check: check, june, september, change
+     results/metrics.json → "data"  the counts the report quotes (other blocks are kept)
 
 `change` is September minus June. The first rows compare the snapshots as a
 whole (row counts, listings in both, new and dropped listings, columns). The
@@ -16,6 +17,7 @@ rest are every count from src/quality.py, run once per snapshot. Where a row
 says "only in this snapshot", the June number is what September dropped and
 the September number is what it added.
 """
+import json
 import sys
 
 import pandas as pd
@@ -86,6 +88,33 @@ table = pd.DataFrame(rows, columns=["check", "june", "september"])
 table["change"] = table["september"] - table["june"]
 OUT.parent.mkdir(exist_ok=True)
 table.to_csv(OUT, index=False)
+
+# The counts the report quotes, in results/metrics.json → "data" (other blocks are kept),
+# e.g. {{data.listings.june:,}} or {{data.refused.september}}.
+REPORT_KEYS = {
+    "listings": "rows in listings.csv.gz",
+    "calendar_rows": "rows in calendar.csv.gz",
+    "reviews": "rows in reviews.csv.gz",
+    "hosts": "hosts in listings.csv.gz",
+    "listings_in_both": "listings in both snapshots",
+    "listings_only_here": "listings only in this snapshot (June: dropped by September; September: new)",
+    "model_table": "listings in the modelling table (loaded and cleaned)",
+    "always_unavailable": "listings unavailable every night (left out of the finding)",
+    "finding_listings": "listings in the finding (at least one open night)",
+    "refused": "listings refused by the schema",
+    "orphan_calendar_listings": "listings behind those rows",
+    "no_max_limit": "listings with maximum_nights = 1125 (Airbnb's 'no limit')",
+    "no_price": "listings with no price",
+    "no_rating": "listings with no rating",
+    "price_from_quote": "listings whose price comes from a quote for set dates",
+    "exempt_licence": "licenses that say 'Exempt: ...'",
+}
+by_check = table.set_index("check")
+METRICS = paths.ROOT / "results" / "metrics.json"
+metrics = json.loads(METRICS.read_text(encoding="utf-8")) if METRICS.exists() else {}
+metrics["data"] = {key: {col: int(by_check.loc[check, col]) for col in ["june", "september", "change"]}
+                   for key, check in REPORT_KEYS.items()}
+METRICS.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
 
 print(f"\n{OUT.relative_to(paths.ROOT).as_posix()}: {len(table)} checks, "
       f"{(table['change'] != 0).sum()} changed between {JUNE} and {SEPTEMBER}\n")
