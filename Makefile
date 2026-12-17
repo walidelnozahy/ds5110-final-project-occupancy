@@ -1,4 +1,4 @@
-.PHONY: data audit model data-changes all
+.PHONY: data audit model june september data-changes site report all
 
 # Download the raw snapshots into data/raw/ and check them against MANIFEST.sha256.
 # Phony: it runs every time, so the checksums are checked every time.
@@ -19,19 +19,36 @@ model:
 	python src/features.py
 	python src/model.py
 
-# Build the September test snapshot with the same load, clean and features as June,
-# then compare it with June check by check: results/data_changes.csv.
-# Needs June built first (make audit and make model, or make all).
-data-changes: data
+# Load, clean and build the modelling table for the June build snapshot:
+# data/derived/2026-06-15/.
+june: data
+	python src/load_db.py
+	python src/clean.py
+	python src/features.py
+
+# The same steps, unchanged, for the September test snapshot: data/derived/2026-09-19/.
+# The one place that builds September; every target that needs it depends on this one.
+september: data
 	python src/load_db.py --snapshot 2026-09-19
 	python src/clean.py --snapshot 2026-09-19
 	python src/features.py --snapshot 2026-09-19
+
+# Compare September with June check by check: results/data_changes.csv.
+# Builds both snapshots first, so it works on a fresh clone.
+data-changes: june september
 	python src/data_changes.py
 
-# Run the full prototype pipeline from raw data through model, finding, EDA plots,
-# and the September data check (results/data_changes.csv).
-# Builds audit.db and runs the tests first, without stopping on the expected raw-data
-# failure in src/validate.py.
+# Build the plain-language website page and figure in docs/.
+site:
+	python src/site_figure.py
+
+# Build the final PDF report from reports/sections/*.md and results/metrics.json.
+report:
+	python src/build_report.py
+
+# Run the full pipeline from raw data through model, finding, EDA plots, the September
+# data check, site, and report. Builds audit.db and runs the tests first, without
+# stopping on the expected raw-data failure in src/validate.py.
 all: data
 	python src/load_db.py
 	python tests/test_row_counts.py
@@ -40,7 +57,7 @@ all: data
 	python src/features.py
 	python src/model.py
 	python src/eda.py
-	python src/load_db.py --snapshot 2026-09-19
-	python src/clean.py --snapshot 2026-09-19
-	python src/features.py --snapshot 2026-09-19
+	$(MAKE) september
 	python src/data_changes.py
+	python src/site_figure.py
+	python src/build_report.py
