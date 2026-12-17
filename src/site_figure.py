@@ -14,7 +14,7 @@ OUT_MD = Path("docs/index.md")
 
 def main() -> None:
     metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
-    df = pd.read_csv(NBHD_CSV).sort_values("mean", ascending=True).copy()
+    df = pd.read_csv(NBHD_CSV).query("listings >= 30").sort_values("mean", ascending=True).copy()
     OUT_PNG.parent.mkdir(parents=True, exist_ok=True)
 
     fig, ax = plt.subplots(figsize=(9, max(5, len(df) * 0.28)))
