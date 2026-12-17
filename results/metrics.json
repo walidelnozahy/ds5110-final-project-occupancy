@@ -43,5 +43,36 @@
         "listings": 58
       }
     }
+  },
+  "test": {
+    "improved": {
+      "r2": 0.0867232825403722,
+      "mae": 0.22814640457545687
+    },
+    "finding": {
+      "overall": {
+        "mean": 0.347203883651449,
+        "low": 0.32150906768164234,
+        "high": 0.3745974504661698,
+        "listings": 3885
+      },
+      "top": {
+        "mean": 0.45665596119813856,
+        "low": 0.3228329762467103,
+        "high": 0.5272416977999168,
+        "listings": 209,
+        "neighbourhood": "Beacon Hill"
+      },
+      "bottom": {
+        "mean": 0.20042617960426184,
+        "low": 0.07970419520547944,
+        "high": 0.3296017036951766,
+        "listings": 45,
+        "neighbourhood": "Chinatown"
+      }
+    },
+    "commit": "f32f6cc034732c353ba5fb138a28139cdd26af93",
+    "run_date": "2026-12-17",
+    "held": true
   }
 }
