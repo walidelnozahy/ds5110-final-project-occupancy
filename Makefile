@@ -1,4 +1,4 @@
-.PHONY: data audit model all
+.PHONY: data audit model test-snapshot all
 
 # Download the raw snapshots into data/raw/ and check them against MANIFEST.sha256.
 # Phony: it runs every time, so the checksums are checked every time.
@@ -18,6 +18,10 @@ model:
 	python src/clean.py
 	python src/features.py
 	python src/model.py
+
+# Score the locked model once on the held-out September 2026 snapshot.
+test-snapshot:
+	python src/evaluate.py
 
 # Run the full prototype pipeline from raw data through model, finding, and EDA plots.
 # Builds audit.db and runs the tests first, without stopping on the expected raw-data
