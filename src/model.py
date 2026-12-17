@@ -194,8 +194,11 @@ def pct(result):
     return f"{result['mean']:.1%} (95% interval {result['low']:.1%} to {result['high']:.1%})"
 
 
-def write_build_metrics(scores, overall, top, bottom):
-    """Write results/metrics.json → "build", keeping a "test" block that is already there."""
+def write_build_metrics(scores, overall, top, bottom, details):
+    """Write results/metrics.json → "build", keeping the other blocks (test, failure) already there.
+
+    details: more numbers about the finding that the report quotes (written into "finding").
+    """
     path = RESULTS / "metrics.json"
     metrics = json.loads(path.read_text()) if path.exists() else {}
 
@@ -208,7 +211,7 @@ def write_build_metrics(scores, overall, top, bottom):
         "snapshot": paths.BUILD,
         "scores": {key: {k: float(v) for k, v in row.items() if k != "model"}
                    for key, row in scores.items()},
-        "finding": {"overall": overall, "top": area(top), "bottom": area(bottom)},
+        "finding": {"overall": overall, "top": area(top), "bottom": area(bottom), **details},
     }
     path.write_text(json.dumps(metrics, indent=2) + "\n")
 
@@ -256,7 +259,10 @@ def main():
     baseline_predicted, _ = out_of_fold(build_model(with_price=True), data)
     plot_residuals(data["unavailable_share"], {"Baseline": baseline_predicted, "Improved": predicted})
 
-    by_model = {"average": rows[0], "baseline": rows[1], "improved": rows[2]}
+    # The report quotes these: the three models, the improved one without price, and the
+    # improved one on a random split (the comparison that shows how much host leakage adds).
+    by_model = {"average": rows[0], "baseline": rows[1], "improved": rows[2],
+                "improved_no_price": rows[4], "improved_random_split": rows[6]}
 
     rows = []
     for neighbourhood, group in data.groupby("neighbourhood"):
@@ -295,7 +301,12 @@ def main():
         f"were collected, and not whether a night was booked or blocked.\n"
     )
     (REPORTS / "finding.txt").write_text(finding)
-    write_build_metrics(by_model, overall, top, bottom)
+    write_build_metrics(by_model, overall, top, bottom, {
+        "neighbourhoods_compared": len(big_enough),
+        "top_largest_host_share": float(top["largest_host_share"]),
+        "always_unavailable": int(table["always_unavailable"].sum()),
+        "with_always_unavailable": with_blocked,
+    })
 
     print(f"\nUnavailable share by neighbourhood ({N_RESAMPLES:,} bootstrap resamples):\n")
     print(by_area.assign(**{c: by_area[c].map("{:.1%}".format)
