@@ -19,6 +19,14 @@ model:
 	python src/features.py
 	python src/model.py
 
+# Where the model fails: out-of-fold residuals by room type, host size, the 10 largest
+# neighbourhoods and fifths of the predicted share, each with a host-resampled 95% interval.
+# Writes results/residuals_by_group.csv, reports/figures/residuals_by_group.png and
+# results/metrics.json -> failure. June only.
+.PHONY: failure-modes
+failure-modes:
+	python src/failure_modes.py
+
 # Score the locked model once on the held-out September 2026 snapshot.
 test-snapshot:
 	python src/evaluate.py
@@ -66,6 +74,7 @@ all: data
 	python src/clean.py
 	python src/features.py
 	python src/model.py
+	python src/failure_modes.py
 	python src/eda.py
 	$(MAKE) september
 	python src/data_changes.py
