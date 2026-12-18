@@ -27,6 +27,10 @@ the number of groups compared is printed and stored (Week 9, block 6): with abou
 groups, about one interval misses zero by chance alone. Groups with fewer than
 MIN_LISTINGS listings are kept in the CSV but get no interval and stay out of the figure.
 
+It also stores where the variation in the actual share sits (metrics.json → failure →
+variation): how much lies between room types, between neighbourhoods, and how well a
+listing is matched by its host's other listings.
+
 This shows where the errors are. Why they are there is not tested here.
 """
 import json
@@ -147,6 +151,31 @@ for row in rows:
         entry["predicted_from"] = float(ranges.loc[row["group"], "min"])
         entry["predicted_to"] = float(ranges.loc[row["group"], "max"])
     failure.setdefault(row["group_type"], {})[slug(row["group"])] = entry
+
+
+# Where the variation in the actual share sits (for the Limits section). For room type and
+# neighbourhood: the share of the variance that lies between groups, i.e. R² when every listing is
+# predicted by its group's mean. For hosts: listings of hosts with 2+ listings, each predicted by the
+# mean of the host's OTHER listings, so no listing predicts itself. A description, not a model: host
+# identity can't be a feature, because the folds test on hosts the model has never seen.
+def between_share(column):
+    group_mean = p.groupby(column)["actual"].transform("mean")
+    return float(1 - ((p["actual"] - group_mean) ** 2).sum() / ((p["actual"] - p["actual"].mean()) ** 2).sum())
+
+
+by_host = p.groupby("host_id")["actual"]
+siblings = by_host.transform("count")
+shared = p[siblings >= 2]
+others_mean = (by_host.transform("sum") - p["actual"])[siblings >= 2] / (siblings[siblings >= 2] - 1)
+failure["variation"] = {
+    "room_type": between_share("room_type"),
+    "neighbourhood": between_share("neighbourhood"),
+    "host_others_r2": float(1 - ((shared["actual"] - others_mean) ** 2).sum()
+                           / ((shared["actual"] - shared["actual"].mean()) ** 2).sum()),
+    "host_others_listings": int(len(shared)),
+    "host_others_hosts": int(shared["host_id"].nunique()),
+}
+
 metrics = json.loads(METRICS.read_text(encoding="utf-8")) if METRICS.exists() else {}
 metrics["failure"] = failure
 METRICS.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
@@ -158,6 +187,10 @@ print(f"Predictions run from {o['predicted_min']:.2f} to {o['predicted_max']:.2f
       f"{o['below_zero']} below 0, {o['above_one']} above 1.")
 print(f"Residual vs prediction: r = {o['corr_residual_predicted']:+.3f}; "
       f"vs actual share: r = {o['corr_residual_actual']:+.3f} (built in, so not used for grouping).")
+v = failure["variation"]
+print(f"Variance between room types {v['room_type']:.1%}, between neighbourhoods {v['neighbourhood']:.1%}. "
+      f"A listing predicted by its host's other listings ({v['host_others_listings']:,} listings, "
+      f"{v['host_others_hosts']:,} hosts): R² {v['host_others_r2']:.2f}.")
 print(f"{o['groups_compared']} groups compared (>= {MIN_LISTINGS} listings); "
       f"{o['groups_interval_excludes_0']} have a mean-residual interval that excludes 0 "
       f"(about {o['groups_compared'] * 0.05:.0f} expected by chance alone).\n")

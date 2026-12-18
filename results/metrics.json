@@ -429,6 +429,95 @@
         "predicted_from": 0.4361635686684532,
         "predicted_to": 0.799666770332816
       }
+    },
+    "variation": {
+      "room_type": 0.019398953962752263,
+      "neighbourhood": 0.05517745675644903,
+      "host_others_r2": 0.44204223916184116,
+      "host_others_listings": 3249,
+      "host_others_hosts": 451
+    }
+  },
+  "data": {
+    "listings": {
+      "june": 4378,
+      "september": 4368,
+      "change": -10
+    },
+    "calendar_rows": {
+      "june": 1611110,
+      "september": 1594327,
+      "change": -16783
+    },
+    "reviews": {
+      "june": 252910,
+      "september": 267731,
+      "change": 14821
+    },
+    "hosts": {
+      "june": 1406,
+      "september": 1395,
+      "change": -11
+    },
+    "listings_in_both": {
+      "june": 3960,
+      "september": 3960,
+      "change": 0
+    },
+    "listings_only_here": {
+      "june": 418,
+      "september": 408,
+      "change": -10
+    },
+    "model_table": {
+      "june": 4378,
+      "september": 4329,
+      "change": -49
+    },
+    "always_unavailable": {
+      "june": 341,
+      "september": 444,
+      "change": 103
+    },
+    "finding_listings": {
+      "june": 4037,
+      "september": 3885,
+      "change": -152
+    },
+    "refused": {
+      "june": 0,
+      "september": 39,
+      "change": 39
+    },
+    "orphan_calendar_listings": {
+      "june": 36,
+      "september": 0,
+      "change": -36
+    },
+    "no_max_limit": {
+      "june": 1803,
+      "september": 1675,
+      "change": -128
+    },
+    "no_price": {
+      "june": 685,
+      "september": 882,
+      "change": 197
+    },
+    "no_rating": {
+      "june": 901,
+      "september": 789,
+      "change": -112
+    },
+    "price_from_quote": {
+      "june": 3922,
+      "september": 3846,
+      "change": -76
+    },
+    "exempt_licence": {
+      "june": 576,
+      "september": 545,
+      "change": -31
     }
   },
   "september_data": {

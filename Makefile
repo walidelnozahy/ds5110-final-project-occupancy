@@ -45,7 +45,8 @@ september: data
 	python src/clean.py --snapshot 2026-09-19
 	python src/features.py --snapshot 2026-09-19
 
-# Compare September with June check by check: results/data_changes.csv.
+# Compare September with June check by check: results/data_changes.csv, and the
+# counts the report quotes in results/metrics.json -> data.
 # Builds both snapshots first, so it works on a fresh clone.
 data-changes: june september
 	python src/data_changes.py
