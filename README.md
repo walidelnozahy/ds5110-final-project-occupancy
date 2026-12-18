@@ -50,6 +50,10 @@ Run commands inside the activated `.venv`, so `python` is the project's Python.
 - **`make data-changes`:** runs `make june` and `make september`, then writes `results/data_changes.csv`: June vs September for every check (row counts, new and dropped listings, columns, every quality count). Works on a fresh clone. `make all` runs it too.
 - **`make seasons`:** runs `make june` and `make september`, then writes `results/seasons.csv` and `reports/figures/seasons_by_month.png`: the mean unavailable share per calendar month for each snapshot, with 95% intervals that resample hosts, on the same listings as the finding. Not used in the model. `make all` runs it too.
 
+- **`make test-snapshot`:** runs `src/evaluate.py` to score the locked model once on the held-out September 19, 2026 snapshot, writes `results/metrics.json` -> `test` (with commit hash and `held` flag), and generates `reports/figures/june_vs_september.png`.
+- **`make site`:** runs `src/site_figure.py` to generate the plain-language website page and figure in `docs/` (`docs/index.md` and `docs/neighbourhood_unavailability.png`).
+- **`make report`:** runs `src/build_report.py` to assemble `reports/sections/*.md`, fill `{{...}}` values from `results/metrics.json`, verify body word count (max 2,500), and build `reports/final_report.pdf`.
+
 **Windows:** `make` isn't installed by default. Either run the commands in WSL, or run the scripts in order: `python src/download_data.py`, `python src/load_db.py`, `python tests/test_row_counts.py`, `python tests/test_validate.py`, `python src/clean.py`, `python src/features.py`, `python src/model.py`, and `python src/eda.py`.
 
 **Another snapshot:** `load_db.py`, `clean.py` and `features.py` take `--snapshot` (default `2026-06-15`), so the September test snapshot goes through exactly the same steps and lands in its own folder, `data/derived/2026-09-19/`:
