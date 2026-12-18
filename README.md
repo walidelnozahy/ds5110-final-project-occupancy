@@ -6,6 +6,10 @@ DS 5110 final project, Fall 2026, Occupancy track. We use Inside Airbnb's public
 
 Among Boston Airbnb listings included in the June 15, 2026 snapshot, how does calendar unavailability vary across seasons and neighbourhoods, and how uncertain are these estimates? The target population consists of Boston listings appearing in this snapshot with valid calendar records. We measure each listing's unavailable-night proportion using the available field in calendar.csv.gz and identify neighbourhoods using neighbourhood_cleansed in listings.csv.gz. We will compare seasonal and neighbourhood-level differences and estimate uncertainty using bootstrap confidence intervals. Inside Airbnb explains that unavailable dates may represent either confirmed bookings or dates blocked by hosts. Therefore, our analysis measures calendar unavailability rather than actual guest occupancy and cannot establish how frequently properties are truly rented.
 
+## Finding
+
+Among the 4,037 Boston listings in the June 15, 2026 snapshot with at least one open night, the average listing is unavailable on 35.7% of its calendar nights (95% interval 32.8% to 38.6%), and it depends strongly on the neighbourhood: highest in Beacon Hill at 50.4% (35.9% to 58.3%), lowest in Chinatown at 18.3% (6.0% to 30.3%). The intervals resample hosts, because one host's listings move together. The pattern held on the September 19, 2026 test snapshot: 34.7% overall (32.2% to 37.5%), with Beacon Hill still highest and Chinatown still lowest. Listing features (price, size, room type, reviews, host size and more) barely predict a new host's unavailability better than guessing the average, so the finding is descriptive. Unavailable means booked **or** blocked by the host, so every share is an upper limit on real bookings, and it covers only listings live on Airbnb on the scrape dates. The full report is [`reports/final_report.pdf`](reports/final_report.pdf), and the plain-language page is in [`docs/`](docs/index.md).
+
 ## How to run
 
 You need Python 3.14, `git` and `make`.
@@ -23,14 +27,19 @@ Run commands inside the activated `.venv`, so `python` is the project's Python.
 
 ### What `make all` does and produces
 
-`make all` runs the full prototype pipeline from the raw snapshots through the baseline model, finding, and EDA plots:
+`make all` rebuilds everything from the raw snapshots: data, audit tests, model, finding, failure analysis, EDA plots, the September checks, the site and the report:
 
 1. **`make data` (`src/download_data.py`):** downloads 8 files into `data/raw/` (listings, calendar, reviews, and neighbourhood map for `2026-06-15` and `2026-09-19`) and checks each file against `MANIFEST.sha256`. Existing valid files are kept and never overwritten; if Inside Airbnb drops a file, it falls back to our [`data-v1` release](https://github.com/walidelnozahy/ds5110-final-project-occupancy/releases/tag/data-v1). To test the backup copy on its own: `python src/download_data.py --from-release`.
 2. **Load & tests (`src/load_db.py`, `tests/test_row_counts.py`, `tests/test_validate.py`):** builds `data/derived/2026-06-15/audit.db` from the June 15 snapshot using `sql/schema.sql`, logs rejected rows to `data/derived/2026-06-15/rejected.csv`, and verifies row counts and validation unit tests.
 3. **Cleaning & checks (`src/clean.py`):** builds `data/derived/2026-06-15/clean.db` (fixing HTML tags/entities, `maximum_nights` sentinels, and `minimum_nights > 365`) and runs `src/validate.py` on the cleaned tables.
 4. **Occupancy measure (`src/features.py`, `sql/occupancy.sql`):** computes each listing's unavailable share and `always_unavailable` flag in SQL, adds the licence, superhost status and reviews per month (`sql/listing_facts.sql`), and writes `data/derived/2026-06-15/listings_model.parquet`.
 5. **Baseline and improved model & finding (`src/model.py`):** fits the baseline linear regression and the improved one (plus host size, reviews per month, superhost, licence status and a room type × size interaction), scored on 5 folds split by host, and the host-clustered bootstrap intervals, writing `reports/model_scores.csv`, `reports/neighbourhood_unavailability.csv`, and `reports/finding.txt`. It also saves the locked improved model, fitted on all June listings, to `data/derived/model.joblib`, the scores and finding to `results/metrics.json` (`build`), one out-of-fold prediction per listing to `results/predictions.csv`, and the residual plots to `reports/figures/residuals.png`.
-6. **EDA plots (`src/eda.py`):** generates the 11 distribution and pairwise plots plus `reports/eda/README.md` in `reports/eda/`.
+6. **Failure modes (`src/failure_modes.py`):** mean residuals by room type, host size, neighbourhood and predicted share, in `results/residuals_by_group.csv` and `reports/figures/residuals_by_group.png`.
+7. **EDA plots (`src/eda.py`):** generates the 11 distribution and pairwise plots plus `reports/eda/README.md` in `reports/eda/`.
+8. **September snapshot (`make september`, `src/data_changes.py`, `src/seasons.py`):** builds the September modelling table the same way as June, writes what changed since June (`results/data_changes.csv`) and the share by month for both snapshots (`reports/figures/seasons_by_month.png`).
+9. **Site and report (`src/site_figure.py`, `src/build_report.py`):** writes `docs/index.md` and its figure, then fills the report sections from `results/metrics.json` and builds `reports/final_report.pdf`.
+
+`make all` does not rerun the September test of the locked model: that ran once, with `make test-snapshot` (`src/evaluate.py`) at commit `f32f6cc`, and its result is saved in `results/metrics.json` → `test`, as the brief asks.
 
 ### Other Make targets
 
@@ -80,6 +89,8 @@ Data from Inside Airbnb (https://insideairbnb.com), licensed under [CC BY 4.0](h
 | Model lead | Walid Elnozahy | Cleaning, occupancy measure, baseline model, and host-clustered bootstrap finding ([PR #21](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/21), [PR #23](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/23)); reviews on [PR #22](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/22) and [PR #24](https://github.com/walidelnozahy/ds5110-final-project-occupancy/pull/24) |
 
 ## AI use
+
+Milestone 4 contributions and AI use, per person and with pull-request links, are in report section 7 (`reports/sections/7-contributions.md`).
 
 - **Walid:** used Claude to help plan the milestone, write the setup code and review our work. I reviewed and tested everything.
 - **Ziang**: Used ChatGPT to clarify and explain the research question. I reviewed and wrote the whole section by hand by myself.
