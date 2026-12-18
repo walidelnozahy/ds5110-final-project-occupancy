@@ -2,7 +2,9 @@
 
 ## Walid Elnozahy
 
-TODO
+Model lead. I set up the repo and `make data` (#5), the schema and load script (#15), the cleaning, occupancy measure, baseline model and host-resampled finding (#21, #23), and made load, clean and features run on any snapshot (#30). For Milestone 4 I built the improved model, the folds split by host, the locked `model.joblib`, `metrics.json`, the out-of-fold predictions and the residual plot (#35, #36), and wrote §4 (#41).
+
+**AI use:** Claude Code to help write and review the code and report text. I ran every script, checked each number against the pipeline output, and reviewed every change before it was committed.
 
 ## Max Goldmuntz
 
