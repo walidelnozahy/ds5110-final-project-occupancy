@@ -77,6 +77,7 @@ all: data
 	python src/failure_modes.py
 	python src/eda.py
 	$(MAKE) september
+	python src/evaluate.py
 	python src/data_changes.py
 	python src/seasons.py
 	python src/site_figure.py

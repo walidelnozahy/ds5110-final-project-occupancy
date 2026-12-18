@@ -6,6 +6,10 @@ DS 5110 final project, Fall 2026, Occupancy track. We use Inside Airbnb's public
 
 Among Boston Airbnb listings included in the June 15, 2026 snapshot, how does calendar unavailability vary across seasons and neighbourhoods, and how uncertain are these estimates? The target population consists of Boston listings appearing in this snapshot with valid calendar records. We measure each listing's unavailable-night proportion using the available field in calendar.csv.gz and identify neighbourhoods using neighbourhood_cleansed in listings.csv.gz. We will compare seasonal and neighbourhood-level differences and estimate uncertainty using bootstrap confidence intervals. Inside Airbnb explains that unavailable dates may represent either confirmed bookings or dates blocked by hosts. Therefore, our analysis measures calendar unavailability rather than actual guest occupancy and cannot establish how frequently properties are truly rented.
 
+## Finding
+
+On active Boston listings in the June 15, 2026 snapshot, mean calendar unavailability is 35.7% (host-resampled 95% CI: 32.8%–38.6%), with Beacon Hill highest (50.4%) and Chinatown lowest (18.3%) among neighbourhoods with at least 30 active listings. On the unseen September 19, 2026 snapshot, the locked linear regression model and neighbourhood ranking were evaluated once out-of-time; see `results/metrics.json` and Section 5 of `reports/final_report.pdf` for the exact September scores and hold status. Because Inside Airbnb's calendar mixes guest bookings with host blocks, these shares represent an upper bound on calendar unavailability rather than confirmed occupancy.
+
 ## How to run
 
 You need Python 3.14, `git` and `make`.
@@ -23,7 +27,7 @@ Run commands inside the activated `.venv`, so `python` is the project's Python.
 
 ### What `make all` does and produces
 
-`make all` runs the full prototype pipeline from the raw snapshots through the baseline model, finding, and EDA plots:
+`make all` runs the full pipeline from raw snapshots through data loading, audit tests, cleaning, features, models, failure modes, EDA plots, the September check, data changes, seasons, website, and final PDF report:
 
 1. **`make data` (`src/download_data.py`):** downloads 8 files into `data/raw/` (listings, calendar, reviews, and neighbourhood map for `2026-06-15` and `2026-09-19`) and checks each file against `MANIFEST.sha256`. Existing valid files are kept and never overwritten; if Inside Airbnb drops a file, it falls back to our [`data-v1` release](https://github.com/walidelnozahy/ds5110-final-project-occupancy/releases/tag/data-v1). To test the backup copy on its own: `python src/download_data.py --from-release`.
 2. **Load & tests (`src/load_db.py`, `tests/test_row_counts.py`, `tests/test_validate.py`):** builds `data/derived/2026-06-15/audit.db` from the June 15 snapshot using `sql/schema.sql`, logs rejected rows to `data/derived/2026-06-15/rejected.csv`, and verifies row counts and validation unit tests.
@@ -40,6 +44,10 @@ Run commands inside the activated `.venv`, so `python` is the project's Python.
 - **`make june` / `make september`:** load, clean and build the modelling table for one snapshot, in `data/derived/2026-06-15/` or `data/derived/2026-09-19/`. September goes through exactly the same steps as June. `make september` is the one place that builds September; targets that need it depend on it.
 - **`make data-changes`:** runs `make june` and `make september`, then writes `results/data_changes.csv`: June vs September for every check (row counts, new and dropped listings, columns, every quality count). Works on a fresh clone. `make all` runs it too.
 - **`make seasons`:** runs `make june` and `make september`, then writes `results/seasons.csv` and `reports/figures/seasons_by_month.png`: the mean unavailable share per calendar month for each snapshot, with 95% intervals that resample hosts, on the same listings as the finding. Not used in the model. `make all` runs it too.
+
+- **`make test-snapshot`:** runs `src/evaluate.py` to score the locked model once on the held-out September 19, 2026 snapshot, writes `results/metrics.json` -> `test` (with commit hash and `held` flag), and generates `reports/figures/june_vs_september.png`.
+- **`make site`:** runs `src/site_figure.py` to generate the plain-language website page and figure in `docs/` (`docs/index.md` and `docs/neighbourhood_unavailability.png`).
+- **`make report`:** runs `src/build_report.py` to assemble `reports/sections/*.md`, fill `{{...}}` values from `results/metrics.json`, verify body word count (max 2,500), and build `reports/final_report.pdf`.
 
 **Windows:** `make` isn't installed by default. Either run the commands in WSL, or run the scripts in order: `python src/download_data.py`, `python src/load_db.py`, `python tests/test_row_counts.py`, `python tests/test_validate.py`, `python src/clean.py`, `python src/features.py`, `python src/model.py`, and `python src/eda.py`.
 
